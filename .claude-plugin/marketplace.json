@@ -1,0 +1,14 @@
+{
+  "name": "encorekit",
+  "owner": {
+    "name": "EncoreKit",
+    "url": "https://encorekit.com"
+  },
+  "plugins": [
+    {
+      "name": "integrate-encore",
+      "source": "./plugins/integrate-encore",
+      "description": "Integrate the EncoreKit SDK into any iOS, Android, Flutter, React Native, or Kotlin Multiplatform app — installs the SDK, wires the subscription manager, hooks paywall dismissal, and ships behind a safe git workflow."
+    }
+  ]
+}
