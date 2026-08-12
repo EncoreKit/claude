@@ -1,7 +1,7 @@
 {
   "name": "integrate-encore",
   "version": "0.1.0",
-  "description": "One-shot EncoreKit SDK integration for iOS, Android, Flutter, React Native, and Kotlin Multiplatform apps.",
+  "description": "One-shot EncoreKit SDK integration for iOS, Android, Flutter, React Native, Kotlin Multiplatform, and Web apps.",
   "author": {
     "name": "EncoreKit",
     "url": "https://encorekit.com"
@@ -9,5 +9,5 @@
   "homepage": "https://github.com/EncoreKit/claude",
   "repository": "https://github.com/EncoreKit/claude",
   "license": "MIT",
-  "keywords": ["encorekit", "monetization", "paywall", "retention", "sdk", "ios", "android", "flutter", "react-native"]
+  "keywords": ["encorekit", "monetization", "paywall", "retention", "reward", "sdk", "ios", "android", "flutter", "react-native", "kotlin-multiplatform", "kmp", "web"]
 }
