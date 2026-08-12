@@ -7,9 +7,11 @@ Self-contained walkthrough for this platform. Steps 0, 1, and 3 (git safety, det
 1. Add the dependency to the app-level `build.gradle.kts`:
 ```kotlin
 dependencies {
-    implementation("com.encorekit:encore:1.+")
+    implementation("com.encorekit:encore:2.+")
 }
 ```
+
+   **If Gradle can't resolve a `2.+` version, the release hasn't shipped yet.** Stop and tell the user: check `https://mvnrepository.com/artifact/com.encorekit/encore` for the current version, or ask whoever maintains this file whether the 2.0 install instructions below are ready to use yet. Do not silently fall back to `1.+`; this file's API calls (`EncorePurchaseController`, `UnlockMode`) do not exist before `2.0.0`.
 
 2. Sync Gradle and verify the import:
 ```kotlin
@@ -20,11 +22,77 @@ import com.encorekit.encore.Encore
 
 **Ask the user for their Encore API key before writing any config code, as a plain conversational question, not a multiple-choice prompt.** The key is a free-form secret string, not a choice among options: asking "want to paste your key?" as a selectable option just forces a second round-trip to get the actual value. Ask directly ("What's your Encore API key? Format `pk_live_...` or `pk_test_...`.") so the user can type or paste it straight into their next message. Do not invent a placeholder; if the user doesn't have one yet, pause and direct them to dashboard.encorekit.com first.
 
-Find or create a custom `Application` subclass and add:
+Hold onto the key: the actual `configure()` call happens at the end of the Subscription Manager section below, once the purchase controller (or the decision that none is needed) exists. `configure()` takes the controller as one argument, so there is nothing to gain from calling it twice.
+
+## Subscription Manager
+
+Detect what subscription/billing manager the project uses. Search for: `RevenueCat`/`Purchases.sharedInstance`, `Adapty`, `Qonversion`, or `BillingClient`/`com.android.billingclient` (native Play Billing).
+
+- If **multiple managers** are found, ask the user which one Encore should route purchases through.
+- If **none** is found, ask which one they use, or whether they'll write their own Play Billing controller.
+
+**The 2.0 surface replaced the old closure-based `onPurchaseRequest`/`onPassthrough` API with a single `EncorePurchaseController` interface, registered once at `configure()`.** The closure form no longer exists, and there is no built-in billing fallback anymore either: with no controller registered, a configured product resolves `PublisherOutcome.NotAttempted` and nothing is ever charged. Write a small class implementing the interface with **real purchase code**, not a TODO. There is no separate "passthrough" registration either: a `show()` call's returned `PresentationResult` already tells the caller whether a purchase happened, so passthrough-style "resume my own flow" logic reads that result at the call site (Paywall Dismissal, below) rather than a global handler here.
+
+**RevenueCat:**
+```kotlin
+class AppPurchases : EncorePurchaseController {
+    override suspend fun purchase(activity: Activity, request: PurchaseRequest): EncorePurchaseResult {
+        return try {
+            val product = Purchases.sharedInstance
+                .awaitGetProducts(listOf(request.productId))
+                .firstOrNull() ?: return EncorePurchaseResult.Cancelled
+            Purchases.sharedInstance.awaitPurchase(PurchaseParams.Builder(activity, product).build())
+            EncorePurchaseResult.Purchased
+        } catch (e: PurchasesTransactionException) {
+            if (e.userCancelled) EncorePurchaseResult.Cancelled else throw e
+        }
+    }
+}
+```
+
+**Adapty:**
+```kotlin
+class AppPurchases : EncorePurchaseController {
+    override suspend fun purchase(activity: Activity, request: PurchaseRequest): EncorePurchaseResult {
+        val paywall = Adapty.getPaywall("your_paywall_id")
+        val products = Adapty.getPaywallProducts(paywall)
+        val product = products.firstOrNull { it.vendorProductId == request.productId }
+            ?: return EncorePurchaseResult.Cancelled
+        Adapty.makePurchase(activity, product)
+        return EncorePurchaseResult.Purchased
+    }
+}
+```
+
+**Qonversion:**
+```kotlin
+class AppPurchases : EncorePurchaseController {
+    override suspend fun purchase(activity: Activity, request: PurchaseRequest): EncorePurchaseResult {
+        Qonversion.shared().purchase(activity, request.productId)
+        return EncorePurchaseResult.Purchased
+    }
+}
+```
+
+**Native Play Billing (no third-party manager):** write your own controller directly against `BillingClient`. Follow [Google's Play Billing integration guide](https://developer.android.com/google/play/billing/integrate) for the connection/launch/acknowledge steps; the shape below is everything Encore requires of it:
+```kotlin
+class AppPurchases(private val billing: MyBillingStack) : EncorePurchaseController {
+    override suspend fun purchase(activity: Activity, request: PurchaseRequest): EncorePurchaseResult {
+        return when (billing.purchase(activity, request.productId, request.promoOfferId)) {
+            MyOutcome.Success -> EncorePurchaseResult.Purchased
+            MyOutcome.Cancelled -> EncorePurchaseResult.Cancelled
+            MyOutcome.Deferred -> EncorePurchaseResult.Pending  // parental approval / SCA
+        }
+    }
+}
+```
+
+**Now call `configure()`, in a custom `Application` subclass's `onCreate()`:**
 
 ```kotlin
 import com.encorekit.encore.Encore
 import com.encorekit.encore.core.canonical.LogLevel
+import com.encorekit.encore.UnlockMode
 
 class YourApplication : Application() {
     override fun onCreate() {
@@ -32,6 +100,8 @@ class YourApplication : Application() {
         Encore.shared.configure(
             context = this,
             apiKey = "<USER_API_KEY>",  // TODO: Replace with your API key from dashboard.encorekit.com
+            purchaseController = AppPurchases(),  // null if no manager was found and native billing wasn't chosen either
+            unlock = UnlockMode.Optimistic,  // or .Strict; see "Entitlement Timing" below
             logLevel = LogLevel.DEBUG  // TODO: Change to LogLevel.NONE for production
         )
     }
@@ -45,74 +115,7 @@ If a custom Application class was created, register it in `AndroidManifest.xml`:
     ...>
 ```
 
-## Subscription Manager
-
-Detect what subscription/billing manager the project uses. Search for: `RevenueCat`/`Purchases.sharedInstance`, `Adapty`, `Qonversion`, or `BillingClient`/`com.android.billingclient` (native Play Billing).
-
-- If **multiple managers** are found, ask the user which one Encore should route purchases through.
-- If **none** is found, ask which one they use, or whether to use Encore's built-in billing.
-
-Register handlers with **real purchase code**, not TODOs.
-
-**RevenueCat:**
-```kotlin
-Encore.shared.onPurchaseRequest { activity, request ->
-    val product = Purchases.sharedInstance.getProducts(listOf(request.productId)).firstOrNull()
-    if (product != null) {
-        Purchases.sharedInstance.purchase(PurchaseParams.Builder(activity, product).build())
-    }
-}
-
-Encore.shared.onPassthrough { placementId ->
-    // Encore didn't result in a purchase; resume your original flow
-}
-```
-
-**Adapty:**
-```kotlin
-Encore.shared.onPurchaseRequest { activity, request ->
-    val paywall = Adapty.getPaywall("your_paywall_id")
-    val products = Adapty.getPaywallProducts(paywall)
-    val product = products.firstOrNull { it.vendorProductId == request.productId }
-    if (product != null) {
-        Adapty.makePurchase(activity, product)
-    }
-}
-
-Encore.shared.onPurchaseComplete { result, productId ->
-    Adapty.reportTransaction(result.purchaseToken)
-}
-
-Encore.shared.onPassthrough { placementId ->
-    // Encore didn't result in a purchase; resume your original flow
-}
-```
-
-**Qonversion:**
-```kotlin
-Encore.shared.onPurchaseRequest { activity, request ->
-    Qonversion.shared().purchase(activity, request.productId)
-}
-
-Encore.shared.onPassthrough { placementId ->
-    // Encore didn't result in a purchase; resume your original flow
-}
-```
-
-**Native Play Billing (or no third-party manager), Encore's built-in billing:**
-```kotlin
-Encore.shared.onPurchaseRequest { activity, request ->
-    Encore.shared.purchaseSubscription(
-        activity = activity,
-        productId = request.productId,
-        offerId = request.promoOfferId
-    )
-}
-
-Encore.shared.onPassthrough { placementId ->
-    // Encore didn't result in a purchase; resume your original flow
-}
-```
+**Entitlement timing.** Ask the user directly, in plain language, rather than leaving this as a checklist item: "Should people get access to what they unlocked right away, or only once we've confirmed the purchase with the advertiser? The second option is slower but never grants on a purchase that turns out to be invalid." Set `unlock = UnlockMode.Optimistic` for the first answer, `UnlockMode.Strict` for the second. Don't use the word "unlock mode" in the question itself.
 
 ## Paywall Dismissal (churn-intervention, the default)
 

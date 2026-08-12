@@ -7,8 +7,10 @@ Self-contained walkthrough for this platform. Steps 0, 1, and 3 (git safety, det
 1. Tell the user to add the package in Xcode:
    - File > Add Package Dependencies
    - Repository URL: `https://github.com/EncoreKit/ios-sdk`
-   - Dependency Rule: "Up to Next Major Version", lower bound `1.0.0`
+   - Dependency Rule: "Up to Next Major Version", lower bound `2.0.0`
    - Add to their app target
+
+   **If Xcode can't resolve a `2.0.0`-or-later version, the release hasn't shipped yet** (there is no `v2.0.0` tag as of this writing). Stop and tell the user: check `https://github.com/EncoreKit/ios-sdk/releases` for the current tag, or ask whoever maintains this file whether the 2.0 install instructions below are ready to use yet. Do not silently fall back to a `1.x` install; this file's API calls (`EncorePurchaseController`) do not exist before `2.0.0`.
 
 2. Verify the import works by adding to the app entry point:
 ```swift
@@ -19,17 +21,7 @@ import Encore
 
 **Ask the user for their Encore API key before writing any config code, as a plain conversational question, not a multiple-choice prompt.** The key is a free-form secret string, not a choice among options: asking "want to paste your key?" as a selectable option just forces a second round-trip to get the actual value. Ask directly ("What's your Encore API key? Format `pk_live_...` or `pk_test_...`.") so the user can type or paste it straight into their next message. Do not invent a placeholder; if the user doesn't have one yet, pause and direct them to dashboard.encorekit.com first.
 
-Find the `@main` App struct (SwiftUI) or `AppDelegate` (UIKit) and add:
-
-```swift
-import Encore
-
-// In init() for SwiftUI App struct, or application(_:didFinishLaunchingWithOptions:) for UIKit
-Encore.shared.configure(
-    apiKey: "<USER_API_KEY>",  // TODO: Replace with your API key from dashboard.encorekit.com
-    logLevel: .debug  // TODO: Change to .none for production
-)
-```
+Hold onto the key: the actual `configure()` call happens at the end of the Subscription Manager section below, once the purchase controller (or the decision that none is needed) exists. `configure()` takes the controller as one argument, so there is nothing to gain from calling it twice.
 
 ## Subscription Manager
 
@@ -38,74 +30,90 @@ Detect what subscription/billing manager the project uses. Search for: `RevenueC
 - If **multiple managers** are found, ask the user which one Encore should route purchases through.
 - If **none** is found, ask which one they use, or whether to use native StoreKit.
 
-Register handlers with **real purchase code**, not TODOs.
+**The 2.0 surface replaced the old closure-based `onPurchaseRequest`/`onPassthrough` API with a single `EncorePurchaseController` protocol, registered once at `configure()`.** The closure form no longer exists on `main`; write a small class conforming to the protocol with **real purchase code**, not a TODO. There is no separate "passthrough" registration either: a `show()` call's returned `PresentationResult` already tells the caller whether a purchase happened, so passthrough-style "resume my own flow" logic reads that result at the call site (Paywall Dismissal, below) rather than a global handler here.
 
 **RevenueCat:**
 ```swift
-Encore.shared
-    .onPurchaseRequest { purchaseRequest in
-        let products = try await Purchases.shared.products([purchaseRequest.productId])
-        guard let product = products.first else { return }
-        try await Purchases.shared.purchase(product: product)
+final class AppPurchases: EncorePurchaseController {
+    func purchase(_ request: PurchaseRequest) async throws -> EncorePurchaseResult {
+        let products = try await Purchases.shared.products([request.productId])
+        guard let product = products.first else { return .cancelled }
+        switch try await Purchases.shared.purchase(product: product) {
+        case .userCancelled: return .cancelled
+        default: return .purchased
+        }
     }
-    .onPassthrough { placementId in
-        // Encore didn't result in a purchase; resume your original flow
-    }
+}
 ```
 
 **Superwall:**
 ```swift
-Encore.shared
-    .onPurchaseRequest { purchaseRequest in
-        guard let product = try await Product.products(for: [purchaseRequest.productId]).first else { return }
-        let result = try await product.purchase()
+final class AppPurchases: EncorePurchaseController {
+    func purchase(_ request: PurchaseRequest) async throws -> EncorePurchaseResult {
+        guard let product = try await Product.products(for: [request.productId]).first else { return .cancelled }
+        switch try await product.purchase() {
+        case .userCancelled: return .cancelled
+        case .pending: return .pending
+        default: return .purchased
+        }
     }
-    .onPassthrough { placementId in
-        // Encore didn't result in a purchase; resume your original flow
-    }
+}
 ```
 
 **Adapty:**
 ```swift
-Encore.shared
-    .onPurchaseRequest { purchaseRequest in
+final class AppPurchases: EncorePurchaseController {
+    func purchase(_ request: PurchaseRequest) async throws -> EncorePurchaseResult {
         let products = try await Adapty.getPaywallProducts(paywall: paywall)
-        guard let product = products.first(where: { $0.vendorProductId == purchaseRequest.productId }) else { return }
-        try await Adapty.makePurchase(product: product)
+        guard let product = products.first(where: { $0.vendorProductId == request.productId }) else { return .cancelled }
+        switch try await Adapty.makePurchase(product: product) {
+        case .userCancelled: return .cancelled
+        default: return .purchased
+        }
     }
-    .onPurchaseComplete { transaction, productId in
-        try? await Adapty.reportTransaction(transaction)
-    }
-    .onPassthrough { placementId in
-        // Encore didn't result in a purchase; resume your original flow
-    }
+}
 ```
 
 **Qonversion:**
 ```swift
-Encore.shared
-    .onPurchaseRequest { purchaseRequest in
-        try await Qonversion.shared().purchaseProduct(productId: purchaseRequest.productId)
+final class AppPurchases: EncorePurchaseController {
+    func purchase(_ request: PurchaseRequest) async throws -> EncorePurchaseResult {
+        try await Qonversion.shared().purchaseProduct(productId: request.productId)
+        return .purchased
     }
-    .onPurchaseComplete { transaction, productId in
-        Qonversion.shared().syncStoreKit2Purchases()
-    }
-    .onPassthrough { placementId in
-        // Encore didn't result in a purchase; resume your original flow
-    }
+}
 ```
 
 **Native StoreKit 2 (no third-party manager):**
 ```swift
-Encore.shared
-    .onPurchaseRequest { purchaseRequest in
-        guard let product = try await Product.products(for: [purchaseRequest.productId]).first else { return }
-        let result = try await product.purchase()
+final class AppPurchases: EncorePurchaseController {
+    func purchase(_ request: PurchaseRequest) async throws -> EncorePurchaseResult {
+        guard let product = try await Product.products(for: [request.productId]).first else { return .cancelled }
+        switch try await product.purchase() {
+        case .userCancelled: return .cancelled
+        case .pending: return .pending
+        default: return .purchased
+        }
     }
-    .onPassthrough { placementId in
-        // Encore didn't result in a purchase; resume your original flow
-    }
+}
 ```
+
+**Now call `configure()`, in the `@main` App struct's `init()` (SwiftUI) or `AppDelegate`'s `application(_:didFinishLaunchingWithOptions:)` (UIKit):**
+
+```swift
+import Encore
+
+Encore.shared.configure(
+    apiKey: "<USER_API_KEY>",  // TODO: Replace with your API key from dashboard.encorekit.com
+    purchaseController: AppPurchases(),  // nil if no manager was found and native billing wasn't chosen either
+    options: .init(
+        logLevel: .debug,  // TODO: Change to .none for production
+        unlock: .optimistic  // or .strict; see "Entitlement Timing" below
+    )
+)
+```
+
+**Entitlement timing.** Ask the user directly, in plain language, rather than leaving this as a checklist item: "Should people get access to what they unlocked right away, or only once we've confirmed the purchase with the advertiser? The second option is slower but never grants on a purchase that turns out to be invalid." Set `unlock: .optimistic` for the first answer, `.strict` for the second. Don't use the word "unlock mode" in the question itself.
 
 ## Paywall Dismissal (churn-intervention, the default)
 
