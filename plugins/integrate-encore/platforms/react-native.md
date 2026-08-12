@@ -140,7 +140,7 @@ const handleClose = async () => {
 
 Before moving on, ask: **"Do you also want to celebrate a moment your app already detects, like a completed purchase, a kept streak, or a cleared milestone? Encore calls this Reward Users."**
 
-**Not yet functional on React Native.** The JS-level `useCase` API exists and type-checks, but the native bridge (`ios/EncoreReactSDK.swift`, `android/.../EncoreReactSDKModule.kt`) has no handler for it yet; calling it resolves `{ status: 'not_granted', reason: 'use_case_unsupported' }` by design (verify against the checked-out SDK source, not just this note, since this changes as the native bridge ships). **Do not wire this.** Tell the user plainly that Reward Users isn't available on React Native yet because the native bridge doesn't carry it through, and move on. Writing the call anyway would compile and look complete while doing nothing at runtime, which is worse than not writing it.
+**Not supported on React Native.** No `useCase` surface exists anywhere in this SDK today: not at the JS level, not in either native bridge (`ios/EncoreReactSDK.swift`, `android/.../EncoreReactSDKModule.kt`) (verify against the checked-out SDK source, not just this note, since this changes the day the feature ships here). **Do not write any code for this.** Tell the user plainly that Reward Users isn't available on React Native yet, full stop, and move on.
 
 ## User Identification (optional but recommended)
 

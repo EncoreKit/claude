@@ -154,7 +154,7 @@ This prevents double-fire on rapid taps and avoids using a `BuildContext` across
 
 Before moving on, ask: **"Do you also want to celebrate a moment your app already detects, like a completed purchase, a kept streak, or a cleared milestone? Encore calls this Reward Users."**
 
-**Not yet functional on Flutter.** The Dart-level `EncoreUseCase` API exists and type-checks, but neither native plugin bridge (`ios/Classes/EncoreFlutterPlugin.swift`, `android/.../EncoreFlutterPlugin.kt`) implements the options-carrying call yet; calling it resolves `EncorePresentationResultNotGranted(reason: 'use_case_unsupported')` by design (verify against the checked-out SDK source, not just this note, since this changes as the native bridge ships). **Do not wire this.** Tell the user plainly that Reward Users isn't available on Flutter yet because the native bridge doesn't carry it through, and move on. Writing the call anyway would compile and look complete while doing nothing at runtime, which is worse than not writing it.
+**Not supported on Flutter.** No `useCase` surface exists anywhere in this SDK today: not in the Dart package (`lib/`), not in either native plugin bridge (`ios/Classes/EncoreFlutterPlugin.swift`, `android/.../EncoreFlutterPlugin.kt`) (verify against the checked-out SDK source, not just this note, since this changes the day the feature ships here). **Do not write any code for this.** Tell the user plainly that Reward Users isn't available on Flutter yet, full stop, and move on.
 
 ## User Identification (optional but recommended)
 
