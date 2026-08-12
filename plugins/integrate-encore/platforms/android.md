@@ -1,6 +1,6 @@
 # Android (Native Kotlin) Integration
 
-Self-contained walkthrough for this platform. Steps 0, 1, and 3 (git safety, detection, verify/commit) live in the main command file; everything platform-specific is here.
+Self-contained walkthrough for this platform. Steps 0, 1, 2, and 4 (git safety, detection, use-case choice, verify/commit) live in the main command file; everything platform-specific is here. **Reward Users is fully supported on Android** (see Reward Moments below) — if the Step 2 answer was Reward Users only, skip straight to the "Reward Users only" note under Configure and skip Subscription Manager entirely.
 
 ## Install: Maven Central
 
@@ -24,7 +24,11 @@ import com.encorekit.encore.Encore
 
 Hold onto the key: the actual `configure()` call happens at the end of the Subscription Manager section below, once the purchase controller (or the decision that none is needed) exists. `configure()` takes the controller as one argument, so there is nothing to gain from calling it twice.
 
+**Reward Users only (from Step 2):** skip the Subscription Manager section below entirely — a reward claim never leads to a purchase, so there's no controller to build. Jump straight to the `configure()` call at the end of that section, passing `purchaseController = null`, then continue to Reward Moments.
+
 ## Subscription Manager
+
+**Skip this entire section if the Step 2 answer was Reward Users only.** Only Reduce Churn can lead to a purchase.
 
 Detect what subscription/billing manager the project uses. Search for: `RevenueCat`/`Purchases.sharedInstance`, `Adapty`, `Qonversion`, or `BillingClient`/`com.android.billingclient` (native Play Billing).
 
@@ -119,6 +123,8 @@ If a custom Application class was created, register it in `AndroidManifest.xml`:
 
 ## Paywall Dismissal (churn-intervention, the default)
 
+**Skip this section if the Step 2 answer was Reward Users only.**
+
 This is the core integration point for Encore's default use case. Encore should be triggered when a user dismisses their paywall (taps the X, swipes down, or otherwise closes it without purchasing). Every placement is `churn-intervention` unless a `useCase` is set explicitly, so nothing here changes if the developer also wants the reward moment below.
 
 Search for paywall-related code: a screen named `*Paywall*`/`*Subscription*`/`*Premium*`/`*Upgrade*`/`*Upsell*` with a close/dismiss handler, or the subscription manager's own paywall UI dismissal callback.
@@ -136,9 +142,9 @@ closeButton.setOnClickListener {
 
 **If no paywall is found**, ask the user: "I couldn't find a paywall or subscription screen in your project. Where is your paywall located? I need to know so I can trigger Encore when the user dismisses it. Please point me to the file/screen and the close/dismiss button or gesture handler."
 
-## Reward Moments (optional)
+## Reward Moments
 
-Before moving on, ask: **"Do you also want to celebrate a moment your app already detects, like a completed purchase, a kept streak, or a cleared milestone? Encore calls this Reward Users."** If no, skip to User Identification.
+**Do this section if the Step 2 answer was Reward Users or both; skip to User Identification if it was Reduce Churn only.** (The question was already asked in Step 2 — don't ask it again here.)
 
 **Fully supported on Android.** Find where the app detects the reward moment (a purchase success handler, a streak-completion check, a milestone callback) and add:
 

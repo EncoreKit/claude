@@ -1,6 +1,6 @@
 # React Native Integration
 
-Self-contained walkthrough for this platform. Steps 0, 1, and 3 (git safety, detection, verify/commit) live in the main command file; everything platform-specific is here.
+Self-contained walkthrough for this platform. Steps 0, 1, 2, and 4 (git safety, detection, use-case choice, verify/commit) live in the main command file; everything platform-specific is here. **Reward Users is not supported on React Native yet** — if the Step 2 answer was Reward Users only, Step 2 should already have surfaced that and asked whether to proceed with Reduce Churn only or stop; you should not be reading this file at all for a Reward-Users-only integration that stopped there.
 
 ## Install: npm
 
@@ -136,9 +136,7 @@ const handleClose = async () => {
 
 **If no paywall is found**, ask the user: "I couldn't find a paywall or subscription screen in your project. Where is your paywall located? I need to know so I can trigger Encore when the user dismisses it. Please point me to the file/screen and the close/dismiss button or gesture handler."
 
-## Reward Moments (optional)
-
-Before moving on, ask: **"Do you also want to celebrate a moment your app already detects, like a completed purchase, a kept streak, or a cleared milestone? Encore calls this Reward Users."**
+## Reward Moments
 
 **Not supported on React Native.** No `useCase` surface exists anywhere in this SDK today: not at the JS level, not in either native bridge (`ios/EncoreReactSDK.swift`, `android/.../EncoreReactSDKModule.kt`) (verify against the checked-out SDK source, not just this note, since this changes the day the feature ships here). **Do not write any code for this.** Tell the user plainly that Reward Users isn't available on React Native yet, full stop, and move on.
 

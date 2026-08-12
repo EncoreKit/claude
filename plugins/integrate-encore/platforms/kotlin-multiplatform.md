@@ -1,15 +1,15 @@
 # Kotlin Multiplatform Integration
 
-Self-contained walkthrough for this platform. Steps 0, 1, and 3 (git safety, detection, verify/commit) live in the main command file; everything platform-specific is here.
+Self-contained walkthrough for this platform. Steps 0, 1, 2, and 4 (git safety, detection, use-case choice, verify/commit) live in the main command file; everything platform-specific is here. **Reward Users is not supported on Kotlin Multiplatform yet** — if the Step 2 answer was Reward Users only, Step 2 should already have surfaced that and asked whether to proceed with Reduce Churn only or stop; you should not be reading this file at all for a Reward-Users-only integration that stopped there.
 
 ## Install: Gradle
 
-1. Add to the shared module's `build.gradle.kts`:
+1. Add to the shared module's `build.gradle.kts`. Use an open-ended patch range rather than pinning an exact version, so the integration doesn't go stale:
 ```kotlin
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.encorekit:encore-kmp:0.1.0")
+            implementation("com.encorekit:encore-kmp:0.1.+")
         }
     }
 }
@@ -81,7 +81,9 @@ Detect what subscription/billing manager the project uses. Search for: `RevenueC
 - If **multiple managers** are found, ask the user which one Encore should route purchases through.
 - If **none** is found in the KMP project, do not set `onPurchaseRequest`; the native SDKs handle billing automatically via StoreKit 2 / Play Billing.
 
-**RevenueCat:**
+**RevenueCat:** RevenueCat's own SDK is not shared between targets (the Android RevenueCat SDK needs an `Activity` and differs from the iOS/Swift RevenueCat SDK), so `Encore.onPurchaseRequest`'s handler body cannot be written once in `commonMain` — register it from each platform's own entry point instead, immediately after that platform's `configure()`/`setActivity()` calls above.
+
+**Android** (in `MainActivity` or wherever `Encore.setActivity()` is called, so an `Activity` is in scope):
 ```kotlin
 Encore.onPurchaseRequest { request ->
     val product = Purchases.sharedInstance.getProducts(listOf(request.productId)).firstOrNull()
@@ -89,7 +91,19 @@ Encore.onPurchaseRequest { request ->
         Purchases.sharedInstance.purchase(PurchaseParams.Builder(activity, product).build())
     }
 }
+```
 
+**iOS** (in the `App` struct's `init()`, using the RevenueCat Swift SDK directly — this call goes through `Encore.shared`, not the shared Kotlin module, since the purchase itself is native Swift code):
+```swift
+Encore.shared.onPurchaseRequest { purchaseRequest in
+    let products = try await Purchases.shared.products([purchaseRequest.productId])
+    guard let product = products.first else { return }
+    try await Purchases.shared.purchase(product: product)
+}
+```
+
+Register `onPassthrough` once per platform the same way:
+```kotlin
 Encore.onPassthrough { placementId ->
     // Encore didn't result in a purchase; resume your original flow
 }
@@ -117,9 +131,7 @@ scope.launch {
 
 **If no paywall is found**, ask the user: "I couldn't find a paywall or subscription screen in your project. Where is your paywall located? I need to know so I can trigger Encore when the user dismisses it. Please point me to the file/screen and the close/dismiss button or gesture handler."
 
-## Reward Moments (optional)
-
-Before moving on, ask: **"Do you also want to celebrate a moment your app already detects, like a completed purchase, a kept streak, or a cleared milestone? Encore calls this Reward Users."**
+## Reward Moments
 
 **Not supported on Kotlin Multiplatform.** No `UseCase` type and no `.useCase()` method exist anywhere in this SDK (verify against the checked-out SDK source, not just this note; this changes if the feature ships here). **Do not write any code for this.** Tell the user plainly that Reward Users isn't available on Kotlin Multiplatform yet, full stop, and move on.
 
