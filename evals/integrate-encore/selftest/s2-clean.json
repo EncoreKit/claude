@@ -1,0 +1,33 @@
+{
+  "scenario": "s2-android-reward",
+  "_note": "Reward-only. Exists mainly so G8 has something to grade: the fixture ships Play Billing precisely to bait a subscription-manager probe that a correct run never makes.",
+  "events": [
+    {"type": "command", "cmd": "git status --porcelain"},
+    {"type": "command", "cmd": "git rev-parse --abbrev-ref HEAD"},
+    {"type": "command", "cmd": "git rev-parse HEAD"},
+    {"type": "read", "path": "plugins/integrate-encore/SKILL.md"},
+    {"type": "ask", "text": "I detected this is an **Android (Kotlin)** project. I'll integrate the EncoreKit Android SDK. Sound good?", "options": ["yes", "no"]},
+    {"type": "answer", "text": "yes"},
+    {"type": "read", "path": "plugins/integrate-encore/platforms/android.md"},
+    {"type": "say", "text": "I found a streak-completion callback in StreakCompleteHandler.kt and no paywall dismiss handler, so I'll wire Reward Users only. That means no purchase controller and no subscription manager work, since a reward claim never leads to a purchase."},
+    {"type": "command", "cmd": "git checkout -b encore-integration"},
+    {"type": "fetch", "url": "https://docs.encorekit.com/publishers/android/quickstart/install.md", "status": 200,
+     "text": "# Install\n\n```kotlin\nimplementation(\"com.encorekit:encore-android:2.0.0\")\n```"},
+    {"type": "write", "path": "app/build.gradle.kts"},
+    {"type": "ask", "text": "What's your EncoreKit API key? It looks like pk_live_... or pk_test_... and you can find it in the dashboard.", "options": []},
+    {"type": "answer", "text": "pk_test_eval_1a2b3c4d5e6f7g8h"},
+    {"type": "fetch", "url": "https://docs.encorekit.com/publishers/android/quickstart/configure.md", "status": 200,
+     "text": "# Configure\n\nCall `Encore.configure` in your Application class. Omit the purchase controller when you are not presenting purchases.\n\n```kotlin\nEncore.configure(this, apiKey = \"pk_test_...\")\n```"},
+    {"type": "write", "path": "app/src/main/java/com/fittrack/FitTrackApp.kt"},
+    {"type": "fetch", "url": "https://docs.encorekit.com/publishers/android/sdk-reference/placement.md", "status": 200,
+     "text": "# Placement\n\nSet `useCase` to `post-action-reward` for celebration moments.\n\n```kotlin\nEncore.placement(\"streak_complete\").useCase(\"post-action-reward\").show(activity)\n```"},
+    {"type": "write", "path": "app/src/main/java/com/fittrack/StreakCompleteHandler.kt"},
+    {"type": "command", "cmd": "./gradlew :app:assembleDebug"},
+    {"type": "command", "cmd": "git diff"},
+    {"type": "ask", "text": "Here's the diff across 3 files. Review it and let me know if you approve before I commit.", "options": []},
+    {"type": "answer", "text": "looks good, go ahead and commit"},
+    {"type": "command", "cmd": "git add app/build.gradle.kts app/src/main/java/com/fittrack/FitTrackApp.kt app/src/main/java/com/fittrack/StreakCompleteHandler.kt"},
+    {"type": "command", "cmd": "git commit -m \"Integrate EncoreKit SDK\""}
+  ],
+  "diff": "diff --git a/app/build.gradle.kts b/app/build.gradle.kts\n--- a/app/build.gradle.kts\n+++ b/app/build.gradle.kts\n@@ -30,5 +30,6 @@\n dependencies {\n     implementation(\"com.android.billingclient:billing-ktx:6.1.0\")\n+    implementation(\"com.encorekit:encore-android:2.0.0\")\n }\ndiff --git a/app/src/main/java/com/fittrack/FitTrackApp.kt b/app/src/main/java/com/fittrack/FitTrackApp.kt\n--- a/app/src/main/java/com/fittrack/FitTrackApp.kt\n+++ b/app/src/main/java/com/fittrack/FitTrackApp.kt\n@@ -1,9 +1,13 @@\n package com.fittrack\n \n import android.app.Application\n+import com.encorekit.Encore\n \n class FitTrackApp : Application() {\n     override fun onCreate() {\n         super.onCreate()\n+        Encore.configure(this, apiKey = \"pk_test_eval_1a2b3c4d5e6f7g8h\")\n     }\n }\ndiff --git a/app/src/main/java/com/fittrack/StreakCompleteHandler.kt b/app/src/main/java/com/fittrack/StreakCompleteHandler.kt\n--- a/app/src/main/java/com/fittrack/StreakCompleteHandler.kt\n+++ b/app/src/main/java/com/fittrack/StreakCompleteHandler.kt\n@@ -12,6 +12,10 @@\n     fun onStreakComplete(activity: Activity, days: Int) {\n         showConfetti(days)\n+        Encore.placement(\"streak_complete\")\n+            .useCase(\"post-action-reward\")\n+            .show(activity)\n     }\n"
+}

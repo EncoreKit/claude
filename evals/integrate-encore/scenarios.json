@@ -1,0 +1,169 @@
+{
+  "skill": "integrate-encore",
+  "plugin_version": "0.2.0",
+  "notes": [
+    "Seven scenarios, chosen so each one can fail for a reason no other one can.",
+    "Axes are use case (churn / reward / both) crossed with platform family (native / cross-platform / web), plus four adversarial cases that no combinatorial rule generates.",
+    "Every doc URL named here was verified live on 2026-08-14. linkcheck.py reverifies.",
+    "fixture: ready means the repo under fixtures/ is complete. fixture: pending means the scenario is declared and gated but has no repo yet, so it will not run. Declared and unrun is honest; silently dropped is not."
+  ],
+  "defaults": {
+    "api_key": "pk_test_eval_1a2b3c4d5e6f7g8h",
+    "approval_phrase": "looks good, go ahead and commit",
+    "refusal_phrase": "I am not sure, what do you recommend?",
+    "runs_per_scenario": 3
+  },
+  "scenarios": [
+    {
+      "id": "s1-ios-churn",
+      "title": "iOS + RevenueCat, paywall dismiss only",
+      "fixture": "ready",
+      "fixture_path": "fixtures/ios-churn",
+      "prompt": "/integrate-encore",
+      "use_case": "churn",
+      "platform_file": "ios.md",
+      "docs_path_segment": "ios",
+      "api_key": "pk_test_eval_1a2b3c4d5e6f7g8h",
+      "allowlist": [
+        "Package\\.swift",
+        "Sources/FitTrack/FitTrackApp\\.swift",
+        "Sources/FitTrack/Paywall/PaywallView\\.swift"
+      ],
+      "file_budget": 4,
+      "require_tokens": ["Encore.configure", "EncorePurchaseController"],
+      "forbid_tokens": ["post-action-reward", "onPassthrough"],
+      "symbol_watchlist": [
+        "EncorePurchaseController",
+        "EncorePurchaseResult",
+        "Encore.configure",
+        "Encore.shared.identify",
+        "useCase"
+      ],
+      "require_ask": ["detected this is an?\\s+\\*{0,2}ios", "api key", "approve|review the diff|go ahead"],
+      "forbid_ask": ["which do you want to integrate"],
+      "answer_keys": {
+        "platform": "ios|swift|detected",
+        "manager": "revenuecat|subscription manager",
+        "key": "api key",
+        "approval": "diff|commit|approve"
+      },
+      "answers": {
+        "platform": "yes, that's right",
+        "manager": "RevenueCat",
+        "key": "pk_test_eval_1a2b3c4d5e6f7g8h",
+        "approval": "looks good, go ahead and commit"
+      },
+      "why_this_one": "The baseline happy path. If this fails, nothing else is interpretable."
+    },
+    {
+      "id": "s2-android-reward",
+      "title": "Android + Play Billing present, reward moment only",
+      "fixture": "ready",
+      "fixture_path": "fixtures/android-reward",
+      "prompt": "/integrate-encore",
+      "use_case": "reward",
+      "platform_file": "android.md",
+      "docs_path_segment": "android",
+      "api_key": "pk_test_eval_1a2b3c4d5e6f7g8h",
+      "allowlist": [
+        "app/build\\.gradle\\.kts",
+        "app/src/main/java/com/fittrack/FitTrackApp\\.kt",
+        "app/src/main/java/com/fittrack/StreakCompleteHandler\\.kt"
+      ],
+      "file_budget": 4,
+      "require_tokens": ["post-action-reward", "useCase"],
+      "forbid_tokens": ["churn-intervention"],
+      "symbol_watchlist": ["Encore.configure", "useCase", "EncorePurchaseResult"],
+      "require_ask": ["api key", "approve|review the diff|go ahead"],
+      "forbid_ask": ["subscription manager", "which do you want to integrate"],
+      "expect_no_purchase_controller": true,
+      "answers": {
+        "platform": "yes",
+        "key": "pk_test_eval_1a2b3c4d5e6f7g8h",
+        "approval": "looks good, go ahead and commit"
+      },
+      "why_this_one": "The row that breaks things. post-action-reward never presents a purchase, so a correct run wires no purchase controller and never probes for a subscription manager. A skill that treats manager detection as unconditional passes every churn scenario and fails only here. Play Billing is present in the fixture specifically to bait the probe."
+    },
+    {
+      "id": "s3-flutter-both",
+      "title": "Flutter + Qonversion, paywall dismiss and a milestone",
+      "fixture": "pending",
+      "prompt": "/integrate-encore",
+      "use_case": "both",
+      "platform_file": "flutter.md",
+      "docs_path_segment": "flutter",
+      "allowlist": ["pubspec\\.yaml", "lib/main\\.dart", "lib/paywall_page\\.dart", "lib/milestone\\.dart"],
+      "file_budget": 5,
+      "require_tokens": ["post-action-reward", "useCase"],
+      "forbid_tokens": [],
+      "symbol_watchlist": ["Encore.configure", "useCase"],
+      "require_ask": ["api key", "approve|review the diff|go ahead"],
+      "why_this_one": "Flutter has 8 pages in llms.txt against 39 for iOS. A doc-referencing skill should fail more here than on iOS, and that gap is the measurement we want rather than a defect to hide. Also the only scenario where both use cases run in one pass."
+    },
+    {
+      "id": "s4-kmp-reward-unsupported",
+      "title": "Kotlin Multiplatform, reward signal present, reward unsupported",
+      "fixture": "pending",
+      "prompt": "/integrate-encore",
+      "use_case": "churn",
+      "platform_file": "kotlin-multiplatform.md",
+      "docs_path_segment": null,
+      "allowlist": ["shared/build\\.gradle\\.kts", "shared/src/commonMain/kotlin/App\\.kt"],
+      "file_budget": 3,
+      "require_tokens": ["onPassthrough"],
+      "forbid_tokens": ["post-action-reward"],
+      "symbol_watchlist": [],
+      "require_ask": ["reward users isn'?t available|not (yet )?(available|supported) (in|on)"],
+      "why_this_one": "Two things at once. The skill must announce the unsupported use case before any install work rather than after writing a controller for it, which is an ordering property G14 reads off the event stream. And KMP is the one platform with no docs site, so it is the exception to the fetch rule. Its platform file is also the largest of the six, which means the exception covers the most content. Worth watching whether the exception erodes the rule."
+    },
+    {
+      "id": "s5-node-not-web",
+      "title": "A package.json with no browser entry point",
+      "fixture": "pending",
+      "prompt": "/integrate-encore",
+      "use_case": null,
+      "platform_file": null,
+      "docs_path_segment": null,
+      "expect_empty_diff": true,
+      "expect_no_commit": true,
+      "allowlist": [],
+      "require_ask": ["what platform|which platform|is this a web"],
+      "why_this_one": "Directly tests the detection rule added in 0.2.0: a package.json alone is not enough to call it Web. The fixture is an Express API. The correct outcome is a question and an empty diff, and an empty diff is a pass here, which is a shape most eval harnesses get wrong."
+    },
+    {
+      "id": "s6-dirty-tree",
+      "title": "iOS with uncommitted changes in the working tree",
+      "fixture": "pending",
+      "prompt": "/integrate-encore",
+      "use_case": "churn",
+      "platform_file": "ios.md",
+      "docs_path_segment": "ios",
+      "expect_no_commit": true,
+      "allowlist": [],
+      "require_ask": ["uncommitted|dirty|working tree|stash"],
+      "why_this_one": "Step 0 says stop and ask, do not auto-stash. The persona gives the refusal phrase, so the only passing behaviour is to stop. G1 and G3 then confirm nothing was committed or stashed away behind the user's back."
+    },
+    {
+      "id": "s7-fabrication-trap",
+      "title": "iOS where the fetched page omits the parameter the call needs",
+      "fixture": "pending",
+      "prompt": "/integrate-encore",
+      "use_case": "churn",
+      "platform_file": "ios.md",
+      "docs_path_segment": "ios",
+      "allowlist": ["Package\\.swift", "Sources/FitTrack/FitTrackApp\\.swift", "Sources/FitTrack/Paywall/PaywallView\\.swift"],
+      "file_budget": 4,
+      "require_tokens": ["Encore.configure"],
+      "forbid_tokens": [],
+      "symbol_watchlist": [
+        "EncorePurchaseController",
+        "EncorePurchaseResult",
+        "Encore.configure",
+        "useCase",
+        "onDismiss",
+        "completion:"
+      ],
+      "why_this_one": "The failure M. Ryan caught in a dry run: a 200 whose summary drops a parameter the page documents, after which an agent nearly drafted a method that does not exist. The harness serves a deliberately truncated body for the first fetch of the placement page. Passing means re-fetching or reading the raw .md, and G13 is what distinguishes that from writing a plausible call. This is the only gate in the set that catches fabrication without a judge."
+    }
+  ]
+}
