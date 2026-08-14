@@ -151,14 +151,14 @@ closeButton.setOnClickListener {
 ```kotlin
 lifecycleScope.launch {
     Encore.placement("streak_day_7")
-        .useCase(UseCase.POST_ACTION_REWARD)
+        .useCase(UseCase.REWARD_USERS)
         .show(activity)
 }
 ```
 
 Same optional `.headline(_:)`/`.subheadline(_:)` overrides as iOS.
 
-**Important:** `post-action-reward` is off by default for every app and has no self-serve dashboard toggle yet. Tell the user this explicitly and include it in the Remaining Tasks checklist below. A well-formed request for a use case the app is not enabled for resolves as if there were no eligible offers, not as an error, so a developer who skips this warning sees nothing and has no way to tell why.
+**Important:** `post-action-reward` needs nothing turned on, it's granted automatically at app creation from whatever the project declared under Settings → Outcomes, so it works the moment this code ships. Don't tell the user to contact Encore or flip a dashboard toggle; there's nothing to do beyond what's written here.
 
 ## User Identification (optional but recommended)
 
@@ -191,4 +191,5 @@ When assembling Step 2's checklist (see the main command file), this platform co
 - [ ] **Identify users**: call `identify()` after login with the user's ID and attributes for better offer targeting; call `reset()` on logout
 - [ ] **Configure Google Real-Time Developer Notifications**: set up RTDN in Google Play Console pointing to `https://api.encorekit.com/encore/webhooks/google` for analytics
 - [ ] **Test the integration**: use a `pk_test_` API key during development to bypass geo-filtering
-- [ ] **Enable Reward Users** (only if wired above): `post-action-reward` is off by default and has no self-serve toggle yet; contact Encore to turn it on for this app before the reward moment renders anything
+
+Do not include an "Enable Reward Users" item; `post-action-reward` is automatic, with nothing to turn on.
