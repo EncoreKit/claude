@@ -1,36 +1,14 @@
 # Flutter Integration
 
-Self-contained walkthrough for this platform. Steps 0, 1, 2, and 4 (git safety, detection, use-case choice, verify/commit) live in the main command file; everything platform-specific is here. **Reward Users is fully supported on Flutter** (see Reward Moments below) — if the Step 2 answer was Reward Users only, skip straight to the "Reward Users only" note under Configure and skip Subscription Manager entirely.
+Self-contained walkthrough for this platform. Steps 0, 1, 2, and 4 (git safety, detection, use-case choice, verify/commit) live in the main command file; everything platform-specific is here. **Reward Users is fully supported on Flutter** (see Reward Moments below). If the Step 2 answer was Reward Users only, skip straight to the "Reward Users only" note under Configure and skip Subscription Manager entirely.
+
+**Source of truth for every code sample below:** `https://docs.encorekit.com/publishers/flutter/`. Fetch the linked page and use its snippet verbatim (adapting only placement IDs, variable names, and which branch applies to this app) rather than writing the call from memory: see the Operating Principles note in the main command file for why.
 
 ## Install: pub.dev
 
-1. Add to `pubspec.yaml`:
-```yaml
-dependencies:
-  encore_flutter: ^2.0.0
-```
+Fetch `https://docs.encorekit.com/publishers/flutter/quickstart/install` and follow it: add the package to `pubspec.yaml`, run `flutter pub get`, set the iOS `Podfile` deployment target and Android `minSdk` to the values the doc specifies, then verify the import.
 
-2. Run `flutter pub get`
-
-3. iOS platform setup, ensure `ios/Podfile` has:
-```ruby
-platform :ios, '15.0'
-```
-Then run `cd ios && pod install && cd ..`
-
-4. Android platform setup, ensure `android/app/build.gradle.kts` has:
-```kotlin
-android {
-    defaultConfig {
-        minSdk = 26
-    }
-}
-```
-
-5. Verify the import:
-```dart
-import 'package:encore_flutter/encore_flutter.dart';
-```
+**If the doc's version can't be resolved, the release hasn't shipped yet.** Stop and tell the user: check pub.dev for the current version, or ask whoever maintains this file whether the install instructions are ready to use yet. Do not silently fall back to an older major version; this file's API calls may not exist on it.
 
 ## Configure
 
@@ -38,7 +16,11 @@ import 'package:encore_flutter/encore_flutter.dart';
 
 Hold onto the key: the actual `configure()` call happens at the end of the Subscription Manager section below, once the purchase controller (or the decision that none is needed) exists. Both native SDKs bind the controller inside `configure` and expose no setter afterwards, so there's nothing to gain from configuring twice.
 
-**Reward Users only (from Step 2):** skip the Subscription Manager section below entirely — a reward claim never leads to a purchase, so there's no controller to build. Call `configure()` with no `purchaseController` argument, then continue to Reward Moments.
+**Reward Users only (from Step 2):** skip the Subscription Manager section below entirely, since a reward claim never leads to a purchase, so there's no controller to build. Call `configure()` with no `purchaseController` argument, then continue to Reward Moments.
+
+Fetch `https://docs.encorekit.com/publishers/flutter/quickstart/configure` for the exact `configure()` call shape in `main()`, including the logging option.
+
+**Entitlement timing: don't ask.** Omit the `unlock` argument entirely and let the SDK's own default (optimistic: grant access immediately, before the advertiser confirms the purchase) apply. This is cheap to change later (one line, a redeploy), so it isn't worth an upfront interruption; mention the default in the Remaining Tasks checklist below instead, with the one-line switch to `EncoreUnlockMode.strict` for a developer who wants to wait for confirmation before granting access.
 
 ## Subscription Manager
 
@@ -49,55 +31,11 @@ Detect what subscription/billing manager the project uses. Search for: `purchase
 - If **multiple managers** are found, ask the user which one Encore should route purchases through.
 - If **none** is found, ask which one they use, or confirm native StoreKit/Play Billing is fine.
 
-**The SDK has no built-in billing and never runs purchase code you didn't write.** Implement `EncorePurchaseController` with **real purchase code**, not a TODO, and pass the instance to `configure`. `EncorePurchaseResult` is three-valued (`purchased`/`cancelled`/`pending`): map a deferred store transaction (Ask to Buy on iOS, SCA or a pending Play transaction on Android) to `pending`, never `cancelled` — the latter silently misreports a sale still in flight as a decline. Throw only for a real failure.
+**The SDK has no built-in billing and never runs purchase code you didn't write.** Implement `EncorePurchaseController` with **real purchase code**, not a TODO, and pass the instance to `configure`. The result type is three-valued (`purchased`/`cancelled`/`pending`): map a deferred store transaction (Ask to Buy on iOS, SCA or a pending Play transaction on Android) to `pending`, never `cancelled`, since the latter silently misreports a sale still in flight as a decline. Throw only for a real failure.
 
-**RevenueCat (purchases_flutter):**
-```dart
-class AppPurchases implements EncorePurchaseController {
-  @override
-  Future<EncorePurchaseResult> purchase(EncorePurchaseRequest request) async {
-    try {
-      final products = await Purchases.getProducts([request.productId]);
-      if (products.isEmpty) return EncorePurchaseResult.cancelled;
-      await Purchases.purchaseStoreProduct(products.first);
-      return EncorePurchaseResult.purchased;
-    } on PurchasesErrorCode catch (e) {
-      if (e == PurchasesErrorCode.purchaseCancelledError) {
-        return EncorePurchaseResult.cancelled;
-      }
-      if (e == PurchasesErrorCode.paymentPendingError) {
-        return EncorePurchaseResult.pending;
-      }
-      rethrow;   // a real failure — Encore records it as EncorePublisherOutcome.failed
-    }
-  }
-}
-```
+Fetch `https://docs.encorekit.com/publishers/flutter/quickstart/configure` (the "Register a purchase controller" section) for the controller's exact shape. **The doc's example calls through a generic `mySubscriptionManager`, not a named third-party SDK.** If RevenueCat is the detected manager, adapt the shape using `purchases_flutter`'s own purchase API (map its user-cancelled and payment-pending errors the same way), and treat that mapping as unverified against a doc page rather than a copied snippet. If no manager was found, write your own controller directly against `in_app_purchase` or the billing library the user names; ask rather than leave a placeholder.
 
-**No third-party manager (native StoreKit/Play Billing handled by your own controller):**
-Write your own controller directly against `in_app_purchase` or your billing library of choice. Ask the user which one they plan to use rather than leaving a placeholder; the purchase controller must call a real billing API or the purchase will silently fail.
-
-**Now register the controller at `configure()`, in `main()`:**
-
-```dart
-import 'package:flutter/material.dart';
-import 'package:encore_flutter/encore_flutter.dart';
-
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  await Encore.shared.configure(
-    apiKey: '<USER_API_KEY>',  // TODO: Replace with your API key from dashboard.encorekit.com
-    purchaseController: AppPurchases(),  // omit if no manager was found and native billing wasn't chosen either
-    logLevel: EncoreLogLevel.debug,  // TODO: Change to EncoreLogLevel.none for production
-    unlock: EncoreUnlockMode.optimistic,  // or .strict; see "Entitlement Timing" below
-  );
-
-  runApp(const MyApp());
-}
-```
-
-**Entitlement timing.** Ask the user directly, in plain language, rather than leaving this as a checklist item: "Should people get access to what they unlocked right away, or only once we've confirmed the purchase with the advertiser? The second option is slower but never grants on a purchase that turns out to be invalid." Set `unlock: EncoreUnlockMode.optimistic` for the first answer, `.strict` for the second. Don't use the word "unlock mode" in the question itself.
+**Now register the controller at `configure()`, in `main()`** (same doc page as above), leaving `unlock` at its default.
 
 ## Paywall Dismissal (churn-intervention, the default)
 
@@ -107,25 +45,9 @@ This is the core integration point for Encore's default use case. Encore should 
 
 Search for paywall-related code: a widget named `*Paywall*`/`*Subscription*`/`*Premium*`/`*Upgrade*`/`*Upsell*` with a close handler, or the subscription manager's own paywall UI dismissal callback.
 
-`show()` never throws; there are no global handlers to register. Read the result at the call site instead:
+Fetch `https://docs.encorekit.com/publishers/flutter/quickstart/present-offers` for the exact `show()` call and result-reading shape (`show()` never throws; there are no global handlers to register, so read the result at the call site).
 
-```dart
-// In the paywall widget's close handler:
-onPressed: () async {
-  final result = await Encore.placement('paywall_dismiss').show();
-
-  final converted = result.claim != null ||
-      result.publisher == EncorePublisherOutcome.purchased;
-
-  if (!context.mounted) return;
-  if (!converted) {
-    Navigator.of(context).pop();
-  }
-  // else: the user claimed an offer or completed a purchase — don't pop.
-}
-```
-
-**Hardening: guard reentrancy on rapid taps**, since `show()` is async and the widget may unmount before it resolves:
+**Hardening: guard reentrancy on rapid taps**, since `show()` is async and the widget may unmount before it resolves. This guard is this skill's own defensive-coding pattern, not part of the SDK's documented contract: wrap the doc's call in something like:
 
 ```dart
 bool _encoreHandlingDismiss = false;
@@ -152,43 +74,19 @@ This prevents double-fire on rapid taps and avoids using a `BuildContext` across
 
 ## Reward Moments
 
-**Do this section if the Step 2 answer was Reward Users or both; skip to User Identification if it was Reduce Churn only.** (The question was already asked in Step 2 — don't ask it again here.)
+**Do this section if the Step 2 answer was Reward Users or both; skip to User Identification if it was Reduce Churn only.** (Step 2 already determined this, by detection or by asking; don't ask again here.)
 
-**Fully supported on Flutter.** Find where the app detects the reward moment (a purchase success handler, a streak-completion check, a milestone callback) and add:
+**Fully supported on Flutter.** Find where the app detects the reward moment (a purchase success handler, a streak-completion check, a milestone callback) and call `show()` on a placement with the reward use case set, following the `.useCase()` builder pattern in `https://docs.encorekit.com/publishers/flutter/quickstart/present-offers` ("Select a use case" section). `.headline()`/`.subheadline()` are optional per-call overrides; without them the copy comes from the Encore dashboard.
 
-```dart
-await Encore.placement('streak_day_7')
-    .useCase(EncoreUseCase.rewardUsers)
-    .headline("That's three days in a row staying informed 🔥")
-    .subheadline("Here's a little thank you from us")
-    .show();
-```
-
-`.headline()`/`.subheadline()` are optional per-call overrides; without them the copy comes from the Encore dashboard.
-
-**Important:** `post-action-reward` needs nothing turned on — it's granted automatically at app creation from whatever the project declared under Settings → Outcomes, so it works the moment this code ships. Don't tell the user to contact Encore or flip a dashboard toggle; there's nothing to do beyond what's written here.
+**Important:** `post-action-reward` needs nothing turned on: it's granted automatically at app creation from whatever the project declared under Settings → Outcomes, so it works the moment this code ships. Don't tell the user to contact Encore or flip a dashboard toggle; there's nothing to do beyond what's written here.
 
 ## User Identification (optional but recommended)
 
-Search for the app's authentication/login flow and add:
-
-```dart
-// After successful login:
-await Encore.shared.identify(
-  userId: user.id,
-  attributes: EncoreUserAttributes(
-    email: user.email,
-    subscriptionTier: 'free',
-  ),
-);
-
-// On logout:
-await Encore.shared.reset();
-```
+Search for the app's authentication/login flow. Fetch `https://docs.encorekit.com/publishers/flutter/quickstart/user-management` for the `identify()`/`reset()`/`setUserAttributes()` call shapes, and add the login-time `identify()` call and the logout-time `reset()` call at the corresponding points in the app's auth flow.
 
 ## Observing outcomes globally (optional)
 
-For analytics forwarding, app-owned state, or a debug overlay, `Encore.shared.outcomes` is a multicast stream of every presentation outcome, plus late strict-unlock verifications. Additive, not a replacement for reading `show()`'s result — mention it only if the developer's app has a natural place for centralized outcome logging, don't wire it unprompted.
+For analytics forwarding, app-owned state, or a debug overlay, `Encore.shared.outcomes` is a multicast stream of every presentation outcome, plus late strict-unlock verifications (see the "Observe outcomes globally" section of the present-offers doc above). Additive, not a replacement for reading `show()`'s result: mention it only if the developer's app has a natural place for centralized outcome logging, don't wire it unprompted.
 
 ## Build Check
 
@@ -203,5 +101,6 @@ When assembling Step 2's checklist (see the main command file), this platform co
 - [ ] **Identify users**: call `identify()` after login with the user's ID and attributes for better offer targeting; call `reset()` on logout
 - [ ] **Configure App Store Server Notifications** (iOS side) and **Google RTDN** (Android side): set the respective webhook URLs (`https://api.encorekit.com/encore/webhooks/apple`, `https://api.encorekit.com/encore/webhooks/google`) for analytics
 - [ ] **Test the integration**: use a `pk_test_` API key during development to bypass geo-filtering
+- [ ] **(Optional) Switch entitlement timing to strict**: we left `unlock` at its default (`EncoreUnlockMode.optimistic`, grants access immediately). Pass `EncoreUnlockMode.strict` if you'd rather wait for the advertiser to confirm the purchase before granting access.
 
 Do not include an "Enable Reward Users" item; `post-action-reward` is automatic, with nothing to turn on.

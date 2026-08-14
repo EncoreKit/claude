@@ -1,6 +1,6 @@
 # Kotlin Multiplatform Integration
 
-Self-contained walkthrough for this platform. Steps 0, 1, 2, and 4 (git safety, detection, use-case choice, verify/commit) live in the main command file; everything platform-specific is here. **Reward Users is not supported on Kotlin Multiplatform yet** — if the Step 2 answer was Reward Users only, Step 2 should already have surfaced that and asked whether to proceed with Reduce Churn only or stop; you should not be reading this file at all for a Reward-Users-only integration that stopped there.
+Self-contained walkthrough for this platform. Steps 0, 1, 2, and 4 (git safety, detection, use-case choice, verify/commit) live in the main command file; everything platform-specific is here. **Reward Users is not supported on Kotlin Multiplatform yet.** If the Step 2 answer was Reward Users only, Step 2 should already have surfaced that and asked whether to proceed with Reduce Churn only or stop; you should not be reading this file at all for a Reward-Users-only integration that stopped there.
 
 ## Install: Gradle
 
@@ -25,6 +25,8 @@ import com.encorekit.kmp.Encore
 ## Configure
 
 **Ask the user for their Encore API key before writing any config code, as a plain conversational question, not a multiple-choice prompt.** The key is a free-form secret string, not a choice among options: asking "want to paste your key?" as a selectable option just forces a second round-trip to get the actual value. Ask directly ("What's your Encore API key? Format `pk_live_...` or `pk_test_...`.") so the user can type or paste it straight into their next message. Do not invent a placeholder; if the user doesn't have one yet, pause and direct them to dashboard.encorekit.com first.
+
+`configure()` on Kotlin Multiplatform has no `unlock`/entitlement-timing parameter at all: there is nothing to set here, unlike the other platforms where one exists but is simply left at its default.
 
 **Android, Application.onCreate():**
 ```kotlin
@@ -81,7 +83,7 @@ Detect what subscription/billing manager the project uses. Search for: `RevenueC
 - If **multiple managers** are found, ask the user which one Encore should route purchases through.
 - If **none** is found in the KMP project, do not set `onPurchaseRequest`; the native SDKs handle billing automatically via StoreKit 2 / Play Billing.
 
-**RevenueCat:** RevenueCat's own SDK is not shared between targets (the Android RevenueCat SDK needs an `Activity` and differs from the iOS/Swift RevenueCat SDK), so `Encore.onPurchaseRequest`'s handler body cannot be written once in `commonMain` — register it from each platform's own entry point instead, immediately after that platform's `configure()`/`setActivity()` calls above.
+**RevenueCat:** RevenueCat's own SDK is not shared between targets (the Android RevenueCat SDK needs an `Activity` and differs from the iOS/Swift RevenueCat SDK), so `Encore.onPurchaseRequest`'s handler body cannot be written once in `commonMain`; register it from each platform's own entry point instead, immediately after that platform's `configure()`/`setActivity()` calls above.
 
 **Android** (in `MainActivity` or wherever `Encore.setActivity()` is called, so an `Activity` is in scope):
 ```kotlin
@@ -93,7 +95,7 @@ Encore.onPurchaseRequest { request ->
 }
 ```
 
-**iOS** (in the `App` struct's `init()`, using the RevenueCat Swift SDK directly — this call goes through `Encore.shared`, not the shared Kotlin module, since the purchase itself is native Swift code):
+**iOS** (in the `App` struct's `init()`, using the RevenueCat Swift SDK directly; this call goes through `Encore.shared`, not the shared Kotlin module, since the purchase itself is native Swift code):
 ```swift
 Encore.shared.onPurchaseRequest { purchaseRequest in
     let products = try await Purchases.shared.products([purchaseRequest.productId])
