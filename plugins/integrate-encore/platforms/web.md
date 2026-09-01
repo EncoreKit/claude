@@ -60,6 +60,5 @@ When assembling Step 2's checklist (see the main command file), this platform co
 - [ ] **Set log level to `'none'`** before shipping to production
 - [ ] **Identify users**: call `identify()` after login with the user's ID and attributes for better offer targeting, before any `show()` call; call `reset()` on logout
 - [ ] **Forward subscription events to Encore**: have your own server POST subscription lifecycle events (subscribe, renew, cancel) to `https://api.encorekit.com/encore/webhooks/encore` for analytics; see `https://docs.encorekit.com/publishers/web/quickstart/configure-analytics` for the payload shape and HMAC signing helper; there is no console setting for this, it's server code your team has to write. If RevenueCat manages subscriptions, its own webhook can carry these events instead (`https://docs.encorekit.com/publishers/web/guides/managers/revenuecat`); ask the developer which applies.
-- [ ] **Test the integration**: use a `pk_test_` API key during development to bypass geo-filtering
 
 Do not include an "Enable Reward Users" item; `post-action-reward` is automatic, with nothing to turn on.

@@ -73,7 +73,6 @@ When assembling Step 2's checklist (see the main command file), this platform co
 - [ ] **Set log level to `LogLevel.NONE`** before shipping to production
 - [ ] **Identify users**: call `identify()` after login with the user's ID and attributes for better offer targeting; call `reset()` on logout
 - [ ] **Configure Google Real-Time Developer Notifications**: set up RTDN in Google Play Console pointing to `https://api.encorekit.com/encore/webhooks/google` for analytics
-- [ ] **Test the integration**: use a `pk_test_` API key during development to bypass geo-filtering
 - [ ] **(Optional) Switch entitlement timing to strict**: we left `unlock` at its default (`UnlockMode.Optimistic`, grants access immediately). Pass `UnlockMode.Strict` if you'd rather wait for the advertiser to confirm the purchase before granting access.
 
 Do not include an "Enable Reward Users" item; `post-action-reward` is automatic, with nothing to turn on.

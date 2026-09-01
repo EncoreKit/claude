@@ -167,6 +167,5 @@ When assembling Step 2's checklist (see the main command file), this platform co
 - [ ] **Set log level to `LogLevel.NONE`** before shipping to production
 - [ ] **Identify users**: call `identify()` after login with the user's ID and attributes for better offer targeting; call `reset()` on logout
 - [ ] **Configure App Store Server Notifications** (iOS side) and **Google RTDN** (Android side): set the respective webhook URLs (`https://api.encorekit.com/encore/webhooks/apple`, `https://api.encorekit.com/encore/webhooks/google`) for analytics
-- [ ] **Test the integration**: use a `pk_test_` API key during development to bypass geo-filtering
 
 Do not include an "Enable Reward Users" item; Kotlin Multiplatform doesn't support the use case at all, so there's nothing enabling would fix today. If the user asked for it, make sure your response already told them plainly instead of leaving it as a to-do.

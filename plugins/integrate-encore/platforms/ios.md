@@ -87,7 +87,6 @@ When assembling Step 2's checklist (see the main command file), this platform co
 - [ ] **Set log level to `.none`** before shipping to production
 - [ ] **Identify users**: call `identify()` after login with the user's ID and attributes for better offer targeting; call `reset()` on logout
 - [ ] **Configure App Store Server Notifications**: set webhook URL to `https://api.encorekit.com/encore/webhooks/apple` in App Store Connect for analytics
-- [ ] **Test the integration**: use a `pk_test_` API key during development to bypass geo-filtering
 - [ ] **(Optional) Switch entitlement timing to strict**: we left `unlock` at its default (`.optimistic`, grants access immediately). Pass `.strict` in `Options` if you'd rather wait for the advertiser to confirm the purchase before granting access.
 
 Do not include an "Enable Reward Users" item; `post-action-reward` is automatic, with nothing to turn on.
