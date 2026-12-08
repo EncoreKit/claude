@@ -150,7 +150,7 @@ Search for the app's authentication/login flow. Call `identify()` at login and a
 Encore.identify(
     userId = user.id,
     attributes = UserAttributes(
-        countryCode = "US",
+        countryCode = user.countryCode, // ISO alpha-2, only when the app knows the real country
         dateOfBirth = user.birthDate // "YYYY-MM-DD", only when the app has a real one
     )
 )
