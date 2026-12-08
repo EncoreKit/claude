@@ -137,17 +137,21 @@ scope.launch {
 
 **Not supported on Kotlin Multiplatform.** No `UseCase` type and no `.useCase()` method exist anywhere in this SDK (verify against the checked-out SDK source, not just this note; this changes if the feature ships here). **Do not write any code for this.** Tell the user plainly that Reward Users isn't available on Kotlin Multiplatform yet, full stop, and move on.
 
-## User Identification (optional but recommended)
+## Trigger Components
 
-Search for the app's authentication/login flow and add:
+**Not supported on Kotlin Multiplatform.** This SDK has no Gifts Button or Claim Reminder (verify against the SDK source; this changes if they ship here). Write no code for them, and tell the user plainly.
+
+## User Identification and User Data (required)
+
+Search for the app's authentication/login flow. Call `identify()` at login and at launch for an already-signed-in user, with the app's own stable user ID (never an email address), and `reset()` on logout. Send the user data the app already has, following the "Send what you know about the user" section of `https://docs.encorekit.com/publishers/guides/integration-checklist`: this SDK has `dateOfBirth` (`YYYY-MM-DD`) but no `age` field, so pass a birth date only when the app stores a real one, never a placeholder; `gender` only as `female`, `male`, or `undisclosed`; `countryCode` when known. Never send names, email addresses, or phone numbers.
 
 ```kotlin
-// After successful login:
+// After successful login, and at launch for a signed-in user:
 Encore.identify(
     userId = user.id,
     attributes = UserAttributes(
-        email = user.email,
-        subscriptionTier = "free"
+        countryCode = "US",
+        dateOfBirth = user.birthDate // "YYYY-MM-DD", only when the app has a real one
     )
 )
 
@@ -165,7 +169,7 @@ When assembling Step 2's checklist (see the main command file), this platform co
 
 - [ ] **Replace the API key**: go to dashboard.encorekit.com, create your app, and replace `<USER_API_KEY>` with your actual API key (starts with `pk_live_` for production or `pk_test_` for testing)
 - [ ] **Set log level to `LogLevel.NONE`** before shipping to production
-- [ ] **Identify users**: call `identify()` after login with the user's ID and attributes for better offer targeting; call `reset()` on logout
+- [ ] **Check identify and user data**: `identify()` runs at login and launch, `reset()` on logout, and attributes carry a real birth date (never a placeholder) where the app has one
 - [ ] **Configure App Store Server Notifications** (iOS side) and **Google RTDN** (Android side): set the respective webhook URLs (`https://api.encorekit.com/encore/webhooks/apple`, `https://api.encorekit.com/encore/webhooks/google`) for analytics
 - [ ] **Test the integration**: use a `pk_test_` API key during development to bypass geo-filtering
 

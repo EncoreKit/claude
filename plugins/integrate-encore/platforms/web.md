@@ -42,9 +42,32 @@ Fetch `https://docs.encorekit.com/publishers/web/quickstart/present-offers` for 
 
 **Important:** `post-action-reward` needs nothing turned on, it's granted automatically at app creation from whatever the project declared under Settings → Outcomes, so it works the moment this code ships. Don't tell the user to contact Encore or flip a dashboard toggle; there's nothing to do beyond what's written here.
 
-## User Identification (optional but recommended)
+## Trigger Components (Gifts Button and Claim Reminder)
+
+**Do this section whenever Reward Users is in scope.** Every Reward Users integration gets both trigger components; they are how most users find their gifts. Skip it only for a Reduce-Churn-only integration, and say so in the Remaining Tasks checklist.
+
+Fetch `https://docs.encorekit.com/publishers/triggers/quickstart` and use its Web tab verbatim. The components are `Encore.triggers.giftsButton.mount(element, { placement })` / `Encore.triggers.claimReminder.mount(...)`, or `<GiftsButton>` / `<ClaimReminder>` from `@encorekit/web-sdk/react` inside the `EncoreProvider`; the only required argument is `placement`.
+
+1. **Gifts Button at the reward moment.** Put it on the screen the Reward Moments step above chose (the screen that celebrates a streak, level, saved item, or purchase). It replaces that moment's `show()` call: when the moment has a place on screen for an entry, remove the `show()` you just wired there and use the Gifts Button instead. **Never keep both at one moment**, or the user can get two sheets. Keep `show()` only for moments with no on-screen slot (a level just ended, a modal just closed).
+2. **Claim Reminder on a screen users return to on their own**, usually the home screen or main tab, with its own placement ID (for example `home`). Place it inline; with no open claim it draws nothing and leaves no gap. Don't put it where a Gifts Button already sits.
+3. Don't give either a fixed height and don't hide it yourself: the height comes from the SDK. Keep the handle `mount()` returns and call `unmount()` when the element is removed; the React components clean up for you.
+
+**Stop and ask** if no screen clearly celebrates a user action, or the app has no obvious home screen: "Where should the Gifts Button go (a screen that celebrates something the user did), and which screen do users come back to most, for the Claim Reminder?"
+
+**Requires SDK 2.4.0 or later.** If the project pins an older SDK, raise the dependency to the current release before adding these.
+
+## User Identification and User Data (required)
 
 Search for the app's authentication/login flow. Fetch `https://docs.encorekit.com/publishers/web/quickstart/user-management` for the `identify()`/`reset()`/`setUserAttributes()` call shapes, and add the login-time `identify()` call and the logout-time `reset()` call at the corresponding points in the app's auth flow.
+
+- Call `identify()` at login **and** at launch for an already-signed-in user, before the first `show()` or trigger component appears: claims and completions are matched to this ID. Use the app's own stable user ID, never an email address. Call `reset()` on logout.
+- **Send the user data the app already has**, with `identify()`'s attributes or `setUserAttributes()`, following the "Send what you know about the user" section of `https://docs.encorekit.com/publishers/guides/integration-checklist`. Search the app's user model for a birth date, an age, a gender, and a country:
+  - **Age**: pass `dateOfBirth` (`YYYY-MM-DD`) when the app stores a birth date, otherwise `age` in whole years, set on **every launch** (age isn't saved between launches). An age range sends its lowest end. Age decides what a user is served: under 13 gets no offers, 13 to 17 gets age-appropriate offers with no personalization.
+  - **Never invent an age.** If the app doesn't know it, omit the field. Never send a placeholder (`13`, `18`, `99`) or a default, and never put the age in `custom`.
+  - **Gender**: only as `female`, `male`, or `undisclosed`; map the app's own values onto those and omit anything else.
+  - **Country**: `countryCode` (ISO alpha-2) when the app knows the user's real country.
+  - **Never send names, email addresses, or phone numbers**, even though the attribute type has fields for them. Other app facts go in `custom` as strings.
+- If the app has none of these fields, send no attributes and add a Remaining Tasks item instead; don't ask the user for data the app doesn't hold.
 
 Call `identify()` as early as reliably possible, and always before any `show()` call: claims and exposures join on this id.
 
@@ -58,7 +81,8 @@ When assembling Step 2's checklist (see the main command file), this platform co
 
 - [ ] **Replace the API key**: go to dashboard.encorekit.com, create your app, and replace `<USER_API_KEY>` with your actual API key (starts with `pk_live_` for production or `pk_test_` for testing)
 - [ ] **Set log level to `'none'`** before shipping to production
-- [ ] **Identify users**: call `identify()` after login with the user's ID and attributes for better offer targeting, before any `show()` call; call `reset()` on logout
+- [ ] **Check identify and user data**: `identify()` runs at login and launch before the first offer, `reset()` on logout, and attributes carry a real age or birth date (never a placeholder) where the app has one. If the app holds no age or birth date, list that here so the developer can decide whether to collect one
+- [ ] **Check the trigger components**: with a `pk_test_` key, the Gifts Button shows on the reward screen and opens the sheet; after claiming a test offer and leaving, the Claim Reminder shows on the home screen
 - [ ] **Forward subscription events to Encore**: have your own server POST subscription lifecycle events (subscribe, renew, cancel) to `https://api.encorekit.com/encore/webhooks/encore` for analytics; see `https://docs.encorekit.com/publishers/web/quickstart/configure-analytics` for the payload shape and HMAC signing helper; there is no console setting for this, it's server code your team has to write. If RevenueCat manages subscriptions, its own webhook can carry these events instead (`https://docs.encorekit.com/publishers/web/guides/managers/revenuecat`); ask the developer which applies.
 - [ ] **Test the integration**: use a `pk_test_` API key during development to bypass geo-filtering
 

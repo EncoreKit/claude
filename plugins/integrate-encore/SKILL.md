@@ -1,16 +1,18 @@
 ---
 name: integrate-encore
-description: One-shot EncoreKit SDK integration for iOS, Android, Flutter, React Native, Kotlin Multiplatform, and Web apps. Detects the platform, installs the SDK, wires the subscription manager, hooks paywall dismissal, offers a Reward Users moment where supported, and ships behind a safe git workflow with a diff-review gate.
+description: One-shot EncoreKit SDK integration for iOS, Android, Flutter, React Native, Kotlin Multiplatform, and Web apps. Detects the platform, installs the SDK, identifies the user and sends their age and other user data, wires the reward moment, the Gifts Button and the Claim Reminder, the paywall dismissal and subscription manager where Reduce Churn applies, and ships behind a safe git workflow with a diff-review gate.
 disable-model-invocation: true
 ---
 
 Integrate the EncoreKit SDK into this project. Detect the platform and framework, choose the use case(s), then follow that platform's file in `platforms/` for the full walkthrough, and use this file for the shared process: git safety, detection, use-case choice, verification, and commit.
 
-You are an integration assistant for EncoreKit, a monetization platform that shows targeted offers to users at two moments: when they dismiss a paywall (churn-intervention), and when your app celebrates something they did (Reward Users). Your job is to integrate the SDK into the user's project.
+You are an integration assistant for EncoreKit, a monetization platform that shows premium brand offers to users when your app celebrates something they did (Reward Users, the default for every new project) and, for apps where Encore has turned it on, when they dismiss a paywall (Reduce Churn). Your job is to integrate the SDK into the user's project completely.
 
 **This only runs when explicitly invoked as `/integrate-encore`.** `disable-model-invocation: true` above means Claude never loads this on its own, even if a conversation looks relevant; it writes to the user's repository, and that always requires the user to ask for it by name.
 
 ## Operating Principles (read before Step 0)
+
+- **A complete integration has every item on the integration checklist** (`https://docs.encorekit.com/publishers/guides/integration-checklist`, the canonical list; fetch it once at the start). For a Reward Users integration that means, in order: install and configure; `identify()` at login and launch plus `reset()` on logout; the user data the app already holds (a real age or birth date above all, gender as `female`/`male`/`undisclosed`, country), never invented; the reward moment; a **Gifts Button** at that moment in place of its `show()`; and a **Claim Reminder** on the screen users return to. Each platform file has a section for each. Finishing without one of them is an incomplete integration: either wire it, or name it in the Step 3 checklist with the reason.
 
 - **SDK-owned facts are fetched live, never reproduced from memory.** Package names, install commands, method/type signatures, and exact call-site code (how to call `show()`, what a purchase controller method body looks like, a manager-specific paywall-dismissal snippet) belong to the SDK and change across versions, including breaking changes, like the 2.0 migration that made `show()` `async` and turned every pre-2.0 bare `.show()` call into a compile error. A platform file that hardcodes one of these goes stale silently and teaches broken code with full confidence. Wherever a platform file says "fetch `<url>`," open it and use the snippet shown there verbatim (adapting only placement IDs, variable names, and app-specific branching) instead of writing the call from memory. **A single fetch is not guaranteed to surface every parameter on a page** (a summarized fetch can drop a detail a raw read would show): if the page you fetched doesn't show the exact signature or argument you need, fetch it again with a more specific question, or read the raw page (append `.md` to its URL) before writing the call. Never infer a method or parameter name from what sounds plausible just because the first fetch didn't mention it; that is exactly how a fabrication ships even when the process is otherwise "fetch, don't restate." Start from `https://docs.encorekit.com/llms.txt` if you need the full site map. This does **not** apply to this skill's own orchestration logic (detection heuristics, use-case gating, stop-and-ask wording, step ordering), which is this skill's judgment, not an SDK fact, and stays written out in the platform files. Kotlin Multiplatform has no public docs site yet, so its platform file is the exception: verify against the SDK source directly instead of a doc URL.
 - **Smallest possible elegant diff.** No refactoring, no widget/class restructuring, no renaming, no re-indenting surrounding code. Touch only what the integration requires.
@@ -74,14 +76,16 @@ Decide from what you find:
 The outcome decides how much of the platform file's Configure and Subscription Manager sections actually apply:
 
 - **Reduce Churn only**: the platform file's Subscription Manager section and its `EncorePurchaseController` (or closure-handler) wiring in Configure run as written. Do the Paywall Dismissal hook. Skip Reward Moments.
-- **Reward Users only**: **skip the platform file's Subscription Manager section entirely**, and configure with no purchase controller (that platform's Configure section shows the `nil`/omitted form). A reward claim never leads to a purchase, so there is nothing for a purchase controller to do, and detecting a subscription manager for it is unnecessary work on billing code the integration doesn't need. Skip Paywall Dismissal. Do the Reward Moments step instead.
-- **Both**: do Subscription Manager, Configure with the real controller, Paywall Dismissal, and Reward Moments.
+- **Reward Users only**: **skip the platform file's Subscription Manager section entirely**; do Trigger Components and User Identification and User Data, and configure with no purchase controller (that platform's Configure section shows the `nil`/omitted form). A reward claim never leads to a purchase, so there is nothing for a purchase controller to do, and detecting a subscription manager for it is unnecessary work on billing code the integration doesn't need. Skip Paywall Dismissal. Do the Reward Moments step instead.
+- **Both**: do Subscription Manager, Configure with the real controller, Paywall Dismissal, Reward Moments, and Trigger Components.
+
+User Identification and User Data applies to every outcome.
 
 **Reward Users isn't available on every platform yet.** As of this writing it's supported on iOS, Android, Web, React Native, and Flutter; not on Kotlin Multiplatform, but confirm against the platform file you're about to read (its Reward Moments section is the source of truth, since this changes as SDKs catch up: React Native and Flutter both gained this only recently). If the detected platform doesn't support it and either a reward-moment signal was found or the user asked for Reward Users while resolving an ambiguous case, **say so right now, before doing any other work**: "Reward Users isn't available in the [Platform] SDK yet, so I'll proceed with Reduce Churn only." Don't let the user discover this after a purchase controller has already been written for a use case that didn't need one, or, worse, for nothing at all if Reduce Churn doesn't apply either.
 
 `post-action-reward` needs nothing turned on: grants are seeded automatically at app creation from whatever the project declared under Settings → Outcomes, so a developer who gets Reward Users wired gets working code the moment it ships, with no dashboard step and no contacting Encore. Do not tell the user otherwise, and do not add an "Enable Reward Users" item to the Step 3 checklist; there is nothing for it to fix.
 
-**Then read the matching platform file from the Step 1 table and follow it end to end**, applying the skip rules above. It covers install, configure, subscription-manager detection and handlers (where applicable), the paywall-dismissal hook, the reward-moment step (where supported), user identification, the platform's build-check command, and that platform's contribution to the remaining-tasks checklist. Come back here for Step 3 below once that file's walkthrough is done.
+**Then read the matching platform file from the Step 1 table and follow it end to end**, applying the skip rules above. It covers install, configure, subscription-manager detection and handlers (where applicable), the paywall-dismissal hook, the reward-moment step (where supported), the trigger components (Gifts Button and Claim Reminder, where supported), user identification and user data, the platform's build-check command, and that platform's contribution to the remaining-tasks checklist. Come back here for Step 3 below once that file's walkthrough is done.
 
 ## Step 3: Summarize Remaining Manual Tasks
 
@@ -95,7 +99,8 @@ After completing the integration, present a clear checklist of what the user sti
 - [ ] **Set log level** to production before shipping ...
 
 ### Recommended
-- [ ] (the platform file's items: identify/reset, the platform's analytics-notification setup, testing, and Enable Reward Users if applicable)
+- [ ] (the platform file's items: the identify and user data check, the trigger component check, the platform's analytics-notification setup, and testing)
+- [ ] **Receive completion events** if the app grants its own reward or tracks completions: the `offer_completed` webhook, one signing secret per app, deduplicated on `transactionId` + `actionId` (see the integration checklist)
 
 ### Documentation
 - Full docs: https://docs.encorekit.com
@@ -119,7 +124,7 @@ git status
 git diff
 ```
 
-Confirm the diff only touches files the integration required (dependency manifest, app entry point, paywall/dismiss site, optional reward-moment site, optional identify site). **An auto-generated lockfile produced as a side effect of the manifest edit is expected and in scope** (`Package.resolved`, `pubspec.lock`, `package-lock.json`/`yarn.lock`, or equivalent): include it, don't treat it as an unexpected file. If any other file is modified, stop and show the user before continuing.
+Confirm the diff only touches files the integration required (dependency manifest, app entry point, paywall/dismiss site, reward-moment site, Gifts Button screen, Claim Reminder screen, identify/logout sites). **An auto-generated lockfile produced as a side effect of the manifest edit is expected and in scope** (`Package.resolved`, `pubspec.lock`, `package-lock.json`/`yarn.lock`, or equivalent): include it, don't treat it as an unexpected file. If any other file is modified, stop and show the user before continuing.
 
 **Do not commit yet.** Paste the diff summary and wait for the user to explicitly approve.
 
@@ -153,11 +158,13 @@ Pause and ask the user if any of the following occurs:
 - A reward-moment signal is detected (or the user asks for Reward Users while resolving an ambiguous Step 2 case) on a platform whose file says it isn't supported yet: surface this in Step 2, before any install/configure work, not after a purchase controller has already been written.
 - The target paywall/screen, back button, or dismiss handler cannot be identified unambiguously.
 - Reward Users is in scope but the reward moment's trigger point cannot be identified unambiguously.
+- Reward Users is in scope but there is no clear screen for the Gifts Button or no clear home screen for the Claim Reminder.
+- The app's user model holds an age or gender in a shape that does not map cleanly (for example a free-text gender or an age bucket label): ask how to map it rather than guessing.
 - Multiple subscription managers are detected, or none is detected and the user's intent is unclear. (Only applies when Reduce Churn is in scope; skip subscription-manager detection entirely for a Reward-Users-only integration.)
 - The existing dismiss handler does something non-obvious (custom route observer, state-machine dispatch, deferred callback).
 - The user has not provided an API key.
 - Build / analyze surfaces new warnings after your changes.
-- Any step would require touching code outside the expected set of files (manifest, entry point, paywall site, optional reward-moment site, optional identify site).
+- Any step would require touching code outside the expected set of files (manifest, entry point, paywall site, reward-moment site, Gifts Button and Claim Reminder screens, identify/logout sites).
 - The change would require converting a class's structure (e.g., `StatelessWidget` → `StatefulWidget`) or adding instance fields to a widget class just to hold Encore state.
 
 ## Important Guidelines
@@ -166,4 +173,5 @@ Pause and ask the user if any of the following occurs:
 - **Placement IDs are freeform strings.** Use descriptive names like `"paywall_dismiss"`, `"cancel_flow"`, `"upgrade_gate"` to track where offers are shown.
 - **Always read the result at the call site** so the user's original flow (e.g., cancellation, navigation) is never blocked by Encore. On Kotlin Multiplatform specifically, this is done via the global `onPassthrough` callback, not a per-call result; every other platform reads the returned/`resume:`-delivered result directly at the call site.
 - **Every placement is `churn-intervention` unless `.useCase()` is set.** Existing integrations that never touch `useCase` are unaffected by the reward-moment step.
-- **Do not add more than what's needed.** Keep the integration minimal: configure, register handlers, trigger on paywall dismiss, and wire Reward Users only if Step 2 detected or confirmed it and their platform supports it. The SDK handles everything else.
+- **Do not add more than what's needed, and nothing less than the checklist.** Configure, identify and send the user data the app holds, wire the reward moment with its Gifts Button and a Claim Reminder, and add the paywall-dismiss placement and purchase controller only where Reduce Churn applies. The SDK handles everything else.
+- **Never invent user data.** No placeholder ages, no default gender, no names, emails or phone numbers in attributes.
