@@ -91,7 +91,7 @@ Search for the app's authentication/login flow. Fetch `https://docs.encorekit.co
 - **Send the user data the app already has**, with `identify()`'s attributes or `setUserAttributes()`, following the "Send what you know about the user" section of `https://docs.encorekit.com/publishers/guides/integration-checklist`. Search the app's user model for a birth date, an age, a gender, and a country:
   - **Age**: pass `dateOfBirth` (`YYYY-MM-DD`) when the app stores a birth date, otherwise `age` in whole years, set on **every launch** (age isn't saved between launches). An age range sends its lowest end. Age decides what a user is served: under 13 gets no offers, 13 to 17 gets age-appropriate offers with no personalization.
   - **Never invent an age.** If the app doesn't know it, omit the field. Never send a placeholder (`13`, `18`, `99`) or a default, and never put the age in `custom`.
-  - **Gender**: only as `female`, `male`, or `undisclosed`; map the app's own values onto those and omit anything else.
+  - **Gender**: only if the app asks the user for it, and only the answer the user chose, when it is exactly `female`, `male`, or `undisclosed`. Omit any other answer (never map it onto one of the three), and never infer gender from a name, title, pronoun, or photo.
   - **Country**: `countryCode` (ISO alpha-2) when the app knows the user's real country.
   - **Never send names, email addresses, or phone numbers**, even though the attribute type has fields for them. Other app facts go in `custom` as strings.
 - If the app has none of these fields, send no attributes and add a Remaining Tasks item instead; don't ask the user for data the app doesn't hold.
