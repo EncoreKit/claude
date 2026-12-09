@@ -1,12 +1,12 @@
 # EncoreKit — Claude Code Plugins
 
-Official Claude Code plugins for integrating [EncoreKit](https://encorekit.com) — the retention-offer SDK that converts users who dismiss your paywall.
+Official Claude Code plugins for integrating [EncoreKit](https://encorekit.com) — the rewards SDK that earns revenue from moments your app already owns.
 
 ## Plugins
 
 | Plugin | Description |
 |---|---|
-| `integrate-encore` | Walks Claude through a full SDK integration: detects your platform (iOS / Android / Flutter / React Native / KMP / Web), installs the SDK, wires your subscription manager (RevenueCat / Superwall / Adapty / Qonversion / StoreKit / Play Billing), hooks paywall dismissal, offers a Reward Users moment where the platform supports it, and commits behind a safe git workflow with a diff-review gate. |
+| `integrate-encore` | Walks Claude through a complete SDK integration: detects your platform (iOS / Android / Flutter / React Native / KMP / Web), installs the SDK, identifies the user and sends the age and other user data your app holds, wires the reward moment with a Gifts Button and a Claim Reminder, adds paywall dismissal and your subscription manager where Reduce Churn applies, and commits behind a safe git workflow with a diff-review gate. |
 
 ## Install
 
@@ -51,8 +51,10 @@ Claude will detect your stack, ask a few questions (API key, subscription manage
 4. **Configure**: asks for your real `pk_live_` / `pk_test_` API key (no placeholders).
 5. **Subscription manager wiring**: detects RevenueCat, Superwall, Adapty, Qonversion, StoreKit, Play Billing, or react-native-iap and wires `onPurchaseRequest` with real code. Not applicable on Web.
 6. **Paywall dismissal hook**: finds your close/back handler and fires `Encore.placement(...).show()` with reentrancy + lifecycle guards.
-7. **Reward Users moment (optional)**: asks whether to also wire a post-action-reward moment, and only writes the code where the platform actually supports it today (iOS, Android, Web); tells you plainly when it doesn't (React Native, Flutter, Kotlin Multiplatform).
-8. **Verify & commit**: runs the platform build/analyze, shows you the diff, waits for approval, stages files explicitly, commits on the integration branch.
+7. **Reward Users moment**: finds where your app celebrates a purchase, streak or milestone and shows the reward sheet there (iOS, Android, React Native, Flutter, Web); tells you plainly that Kotlin Multiplatform doesn't support it yet.
+8. **Trigger components**: a Gifts Button at the reward moment (in place of its `show()`) and a Claim Reminder on the screen users return to.
+9. **User identification and data**: `identify()` at login and launch, `reset()` on logout, and the real age or birth date, gender and country the app already holds. Never a placeholder.
+10. **Verify & commit**: runs the platform build/analyze, shows you the diff, waits for approval, stages files explicitly, commits on the integration branch.
 
 The full skill definition is split by platform: [`plugins/integrate-encore/SKILL.md`](./plugins/integrate-encore/SKILL.md) is the router (git safety, detection, verify/commit); each platform's install-through-checklist walkthrough lives in [`plugins/integrate-encore/platforms/`](./plugins/integrate-encore/platforms/). It's a plugin-root skill with `disable-model-invocation: true`, so `/integrate-encore` only ever runs when you type it; Claude never loads it on its own.
 

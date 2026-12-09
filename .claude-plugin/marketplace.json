@@ -8,7 +8,7 @@
     {
       "name": "integrate-encore",
       "source": "./plugins/integrate-encore",
-      "description": "Integrate the EncoreKit SDK into any iOS, Android, Flutter, React Native, Kotlin Multiplatform, or Web app: installs the SDK, wires the subscription manager, hooks paywall dismissal, offers a Reward Users moment where supported, and ships behind a safe git workflow."
+      "description": "Integrate the EncoreKit SDK into any iOS, Android, Flutter, React Native, Kotlin Multiplatform, or Web app: installs the SDK, identifies the user and sends their user data, wires the reward moment with a Gifts Button and a Claim Reminder, adds paywall dismissal where Reduce Churn applies, and ships behind a safe git workflow."
     }
   ]
 }
