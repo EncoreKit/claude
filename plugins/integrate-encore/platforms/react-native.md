@@ -20,7 +20,7 @@ Hold onto the key: the actual `configure()` call happens at the end of the Subsc
 
 Fetch `https://docs.encorekit.com/publishers/react-native/quickstart/configure` for both configuration paths (`EncoreProvider`, the recommended wrapper, and the direct `Encore.configure()` call for use outside a React tree) plus the logging option.
 
-**Entitlement timing: don't ask.** Omit the `unlock` option entirely and let the SDK's own default (optimistic: grant access immediately, before the advertiser confirms the purchase) apply. This is cheap to change later (one line, a redeploy), so it isn't worth an upfront interruption; mention the default in the Remaining Tasks checklist below instead, with the one-line switch to `'strict'` for a developer who wants to wait for confirmation before granting access.
+**Entitlement timing: don't ask.** Omit the `unlock` option entirely and let the SDK's own default (optimistic: grant access immediately, before the advertiser confirms the purchase) apply. This is cheap to change later (one line, a redeploy), so it isn't worth an upfront interruption, and most apps keep the default. Don't suggest strict mode in the Remaining Tasks checklist. If the developer asks for `'strict'`, fetch `https://docs.encorekit.com/publishers/concepts/strict-unlock` and tell them the costs it lists for their platform before you set it, and set it only if they still want it.
 
 ## Subscription Manager
 
@@ -102,6 +102,5 @@ When assembling Step 2's checklist (see the main command file), this platform co
 - [ ] **Check the trigger components**: with a `pk_test_` key, the Gifts Button shows on the reward screen and opens the sheet; after claiming a test offer and leaving, the Claim Reminder shows on the home screen
 - [ ] **Configure App Store Server Notifications** (iOS side) and **Google RTDN** (Android side): set the respective webhook URLs (`https://api.encorekit.com/encore/webhooks/apple`, `https://api.encorekit.com/encore/webhooks/google`) for analytics
 - [ ] **Test the integration**: use a `pk_test_` API key during development to bypass geo-filtering
-- [ ] **(Optional) Switch entitlement timing to strict**: we left `unlock` at its default (`'optimistic'`, grants access immediately). Pass `'strict'` if you'd rather wait for the advertiser to confirm the purchase before granting access.
 
 Do not include an "Enable Reward Users" item; `post-action-reward` is automatic, with nothing to turn on.
