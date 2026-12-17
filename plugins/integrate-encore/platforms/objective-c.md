@@ -8,10 +8,10 @@ This file is for an iOS app whose own code is Objective-C. It uses **EncoreObjC*
 
 ## Install
 
-Check the page's Requirements first. If the app's deployment target or Xcode version is below what it lists, **stop and ask**; never raise the deployment target yourself. Then follow the page's Install section with the dependency manager the project already uses:
+Check the page's Requirements first. If the app's deployment target or Xcode version is below what it lists, ask in the Build Plan; raise the deployment target only on an explicit yes. Then follow the page's Install section with the dependency manager the project already uses:
 
 - **Swift Package Manager:** add `https://github.com/EncoreKit/objc` with the rule the page gives, and the **EncoreObjC** library to the app target.
-- **CocoaPods** (a `Podfile` exists): add the two pod lines the page gives, both from Encore's spec repo, then run `pod install --repo-update`. If the Podfile has no `use_frameworks!`, or uses `:linkage => :static`, **stop and ask** before adding it, because it changes how every pod links. Add the page's `post_install` deployment-target block only if `pod install` or the build fails with the error the page names, and merge it into an existing `post_install` hook (CocoaPods allows only one).
+- **CocoaPods** (a `Podfile` exists): add the two pod lines the page gives, both from Encore's spec repo, then run `pod install --repo-update`. If the Podfile has no `use_frameworks!`, or uses `:linkage => :static`, ask in the Build Plan before adding it, because it changes how every pod links; add it only on an explicit yes. Add the page's `post_install` deployment-target block only if `pod install` or the build fails with the error the page names, and merge it into an existing `post_install` hook (CocoaPods allows only one).
 
 Do not add both. Import the module with `@import EncoreObjC;` in each file that calls Encore.
 

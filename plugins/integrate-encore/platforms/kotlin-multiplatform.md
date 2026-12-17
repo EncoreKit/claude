@@ -82,7 +82,7 @@ struct YourApp: App {
 
 Detect what subscription/billing manager the project uses. Search for: `RevenueCat`/`Purchases.sharedInstance` in dependencies.
 
-- If **multiple managers** are found, ask the user which one Encore should route purchases through.
+- If **multiple managers** are found, ask in the Build Plan which one Encore should route purchases through.
 - If **none** is found in the KMP project, do not set `onPurchaseRequest`; the native SDKs handle billing automatically via StoreKit 2 / Play Billing.
 
 **RevenueCat:** RevenueCat's own SDK is not shared between targets (the Android RevenueCat SDK needs an `Activity` and differs from the iOS/Swift RevenueCat SDK), so `Encore.onPurchaseRequest`'s handler body cannot be written once in `commonMain`; register it from each platform's own entry point instead, immediately after that platform's `configure()`/`setActivity()` calls above.

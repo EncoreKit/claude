@@ -28,8 +28,8 @@ Fetch `https://docs.encorekit.com/publishers/android/quickstart/configure` for t
 
 Detect what subscription/billing manager the project uses. Search for: `RevenueCat`/`Purchases.sharedInstance`, `Adapty`, `Qonversion`, or `BillingClient`/`com.android.billingclient` (native).
 
-- If **multiple managers** are found, ask the user which one Encore should route purchases through.
-- If **none** is found, ask which one they use, or whether they'll write their own Play Billing controller.
+- If **multiple managers** are found, ask in the Build Plan which one Encore should route purchases through.
+- If **none** is found, ask in the Build Plan which one they use, or whether they'll write their own Play Billing controller.
 
 **The current surface uses a single `EncorePurchaseController` interface, registered once at `configure()`, with real purchase code: not a TODO, and not a separate closure-based passthrough registration.** With no controller registered, a configured product resolves `PublisherOutcome.NotAttempted` and nothing is ever charged. A `show()` call's returned `PresentationResult` already tells the caller whether a purchase happened, so passthrough-style "resume my own flow" logic reads that result at the call site (Paywall Dismissal, below) rather than a global handler here.
 

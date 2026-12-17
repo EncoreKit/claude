@@ -28,8 +28,8 @@ Fetch `https://docs.encorekit.com/publishers/react-native/quickstart/configure` 
 
 Detect what subscription/billing manager the project uses. Search for: `react-native-purchases` (RevenueCat) or `react-native-iap` in dependencies.
 
-- If **multiple managers** are found, ask the user which one Encore should route purchases through.
-- If **none** is found, ask which one they use, or plan to use.
+- If **multiple managers** are found, ask in the Build Plan which one Encore should route purchases through.
+- If **none** is found, ask in the Build Plan which one they use, or plan to use.
 
 **The SDK has no built-in billing and never runs purchase code you didn't write.** Register a `PurchaseController` (a single function passed to `configure()`, not a set of closures registered separately) with **real purchase code**, not a TODO. The result type is three-valued (`'purchased' | 'cancelled' | 'pending'`): map a deferred store transaction (Ask to Buy on iOS, SCA or a pending Play transaction on Android) to `'pending'`, never `'cancelled'`, since the latter silently misreports a sale still in flight as a decline. Throw only for a real failure.
 

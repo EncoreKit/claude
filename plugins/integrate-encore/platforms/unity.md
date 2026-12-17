@@ -10,9 +10,9 @@ Fetch `https://docs.encorekit.com/publishers/unity/quickstart/install` and follo
 
 1. **External Dependency Manager for Unity (EDM4U).** Without it the native SDKs are not in the build. Many ad and analytics SDKs already bring EDM4U (look for `com.google.external-dependency-manager` in `Packages/manifest.json`, or an `ExternalDependencyManager` folder under `Assets/`). Keep one copy: add it only if the project has none.
 2. **The package** `com.encorekit.unity` from its git URL with a version tag, in `Packages/manifest.json`. Take the newest tag from `https://github.com/EncoreKit/unity-sdk/releases`; never write `vX.Y.Z` literally.
-3. **Android:** check the project's minimum API level against the doc. If it is lower, **stop and ask** before raising it, because that drops devices. Add an `Assets/Plugins/Android` folder if the project has none (EDM4U writes its Gradle templates there).
+3. **Android:** check the project's minimum API level against the doc. If it is lower, ask in the Build Plan before raising it, because that drops devices; raise it only on an explicit yes. Add an `Assets/Plugins/Android` folder if the project has none (EDM4U writes its Gradle templates there).
 
-Then fetch `https://docs.encorekit.com/publishers/unity/guides/build-compatibility` and check the project against its table (the Unity version in `ProjectSettings/ProjectVersion.txt`, and Unity IAP or RevenueCat in `Packages/manifest.json`). If a row says the build fails, apply its fix only if it is a file the doc names. When the fix edits a Unity-generated template (such as `baseProjectTemplate.gradle`) that does not exist yet, ask the developer to tick that template in Player Settings first, never write it from memory, and **stop and ask** before moving the project to another Unity IAP major version.
+Then fetch `https://docs.encorekit.com/publishers/unity/guides/build-compatibility` and check the project against its table (the Unity version in `ProjectSettings/ProjectVersion.txt`, and Unity IAP or RevenueCat in `Packages/manifest.json`). If a row says the build fails, apply its fix only if it is a file the doc names. When the fix edits a Unity-generated template (such as `baseProjectTemplate.gradle`) that does not exist yet, ask in the Build Plan for the developer to tick that template in Player Settings first (never write it from memory), and move the project to another Unity IAP major version only on an explicit yes in the Build Plan.
 
 ## Configure
 
@@ -78,7 +78,7 @@ Read the editor version from `ProjectSettings/ProjectVersion.txt` and run that e
 "<Unity editor path>" -batchmode -nographics -quit -projectPath . -logFile -
 ```
 
-The import writes a `.meta` file for each new script: commit it with the script. It can also rewrite files under `ProjectSettings/` or write EDM4U output; list those for the user at Step 5.2 rather than committing them silently. On macOS the editor is usually at `/Applications/Unity/Hub/Editor/<version>/Unity.app/Contents/MacOS/Unity`. The log must have no new `error CS` lines and no new warnings from the files you changed, against a run before the integration. If that editor version is not installed, say so and ask the developer to open the project once in Unity and confirm the Console has no new errors; do not report the build as checked.
+The import writes a `.meta` file for each new script: commit it with the script. It can also rewrite files under `ProjectSettings/` or write EDM4U output; list those in the Step 4 summary rather than committing them silently. On macOS the editor is usually at `/Applications/Unity/Hub/Editor/<version>/Unity.app/Contents/MacOS/Unity`. The log must have no new `error CS` lines and no new warnings from the files you changed, against a run before the integration. If that editor version is not installed, say so and ask the developer to open the project once in Unity and confirm the Console has no new errors; do not report the build as checked.
 
 ## Remaining Tasks
 

@@ -33,8 +33,8 @@ Fetch `https://docs.encorekit.com/publishers/ios/quickstart/configure` for the e
 
 Detect what subscription/billing manager the project uses. Search for: `RevenueCat`/`Purchases.shared`/`Purchases.configure`/`RevenueCatUI`, `Superwall`/`SuperwallKit`/`SuperwallDelegate`, `Adapty`/`AdaptyUI`/`AdaptyPaywall`, `Qonversion`/`QonversionConfig`, or `StoreKit`/`Product.products`/`SKPaymentQueue` (native).
 
-- If **multiple managers** are found, ask the user which one Encore should route purchases through.
-- If **none** is found, ask which one they use, or whether to use native StoreKit.
+- If **multiple managers** are found, ask in the Build Plan which one Encore should route purchases through.
+- If **none** is found, ask in the Build Plan which one they use, or whether to use native StoreKit.
 
 **The current surface uses a single `EncorePurchaseController` protocol, registered once at `configure()`, with real purchase code: not a TODO, and not a separate closure-based passthrough registration.** A `show()` call's returned `PresentationResult` already tells the caller whether a purchase happened, so passthrough-style "resume my own flow" logic reads that result at the call site (Paywall Dismissal, below) rather than a global handler here.
 
