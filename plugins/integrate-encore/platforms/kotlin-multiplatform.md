@@ -26,7 +26,7 @@ import com.encorekit.kmp.Encore
 
 ## Configure
 
-**Ask the user for their Encore API key before writing any config code, as a plain conversational question, not a multiple-choice prompt.** The key is a free-form secret string, not a choice among options: asking "want to paste your key?" as a selectable option just forces a second round-trip to get the actual value. Ask directly ("What's your Encore API key? Format `pk_live_...` or `pk_test_...`.") so the user can type or paste it straight into their next message. Do not invent a placeholder; if the user doesn't have one yet, pause and direct them to dashboard.encorekit.com first.
+**API key:** follow the key rule in `SKILL.md`: the `pk_test_...` key in debug builds and the `pk_live_...` key in release builds, selected with each app's own debug switch (`BuildConfig.DEBUG` on Android, `#if DEBUG` on iOS), taken from the portal context when it gave them, otherwise asked for in plain text. In the samples below, `<USER_API_KEY>` stands for that build-selected key: never leave the placeholder in the code.
 
 `configure()` on Kotlin Multiplatform has no `unlock`/entitlement-timing parameter at all: there is nothing to set here, unlike the other platforms where one exists but is simply left at its default.
 
@@ -169,11 +169,11 @@ Encore.reset()
 
 When assembling Step 4's checklist (see the main command file), this platform contributes:
 
-- [ ] **Replace the API key**: go to dashboard.encorekit.com, create your app, and replace `<USER_API_KEY>` with your actual API key (starts with `pk_live_` for production or `pk_test_` for testing)
+- [ ] **Check the API keys**: the `pk_test_` key in debug builds and the `pk_live_` key in release builds (only if one of them was not available during the integration)
 - [ ] **Set log level to `LogLevel.NONE`** before shipping to production
 - [ ] **Check identify and user data**: `identify()` runs at login and launch, `reset()` on logout, and attributes carry no birth date or age
 - [ ] **Age isn't sent on Kotlin Multiplatform yet**: the wrapped native SDKs send a birth date as the full date, so this integration sends none. Revisit once the KMP SDK wraps a native SDK that turns the date into an age on the device
 - [ ] **Configure App Store Server Notifications** (iOS side) and **Google RTDN** (Android side): set the respective webhook URLs (`https://api.encorekit.com/encore/webhooks/apple`, `https://api.encorekit.com/encore/webhooks/google`) for analytics
-- [ ] **Test the integration**: use a `pk_test_` API key during development to bypass geo-filtering
+- [ ] **Test the integration in a debug build**: the test key bypasses geo-filtering
 
 Do not include an "Enable Reward Users" item; Kotlin Multiplatform doesn't support the use case at all, so there's nothing enabling would fix today. If the user asked for it, make sure your response already told them plainly instead of leaving it as a to-do.

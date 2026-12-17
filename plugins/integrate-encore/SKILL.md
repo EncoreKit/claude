@@ -71,7 +71,7 @@ If the portal context gave no `Platforms:` line, confirm once detected: "I detec
 
 Decide from what you find:
 
-Reward Users is the base case, because every app has a first session (rule MM1 in `placement-and-timing.md`):
+A use case the user stated, or the portal's `Goal:` line, decides first: wire exactly that and use the signals below only to find the call sites. Without one, Reward Users is the base case, because every app has a first session (rule MM1 in `placement-and-timing.md`):
 
 - **Reward-moment signal, no paywall signal**: Reward Users only.
 - **Paywall signal too**: Reward Users plus Reduce Churn. Reduce Churn alone only when the user or the portal `Goal:` line asks for it.
@@ -87,7 +87,7 @@ The outcome decides how much of the platform file's Configure and Subscription M
 
 User Identification and User Data applies to every outcome.
 
-**Reward Users is the default; Reduce Churn is on only where Encore turned it on.** Every SDK this skill routes to supports Reward Users. Reduce Churn (a placement when the user closes the paywall without buying) is optional and is on only for apps where Encore turned it on, so wire it only when a paywall signal was found or the user asks for it.
+**Reward Users is the default; Reduce Churn is on only where Encore turned it on.** Every SDK this skill routes to supports Reward Users, except a project that keeps the deprecated Kotlin Multiplatform SDK (Step 1), which gets Reduce Churn only. Reduce Churn (a placement when the user closes the paywall without buying) is optional and is on only for apps where Encore turned it on, so wire it only when a paywall signal was found or the user asks for it.
 
 `post-action-reward` needs nothing turned on: grants are seeded automatically at app creation from whatever the project declared under Settings → Outcomes, so a developer who gets Reward Users wired gets working code the moment it ships, with no dashboard step and no contacting Encore. Do not tell the user otherwise, and do not add an "Enable Reward Users" item to the Step 4 checklist; there is nothing for it to fix.
 
