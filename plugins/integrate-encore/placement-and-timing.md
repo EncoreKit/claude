@@ -30,13 +30,13 @@ Pass the moment on every placement call and trigger component that takes one (`.
 | ID | Integration point | Component | Required? |
 |---|---|---|---|
 | I1 / C1 | Celebration screen | Gifts Button, inline on that screen | Yes |
-| I2 / C2 | Rewards center | Gifts Button | Strongly recommended |
+| I2 / C2 | Rewards center | Gifts Button | Recommended: offer it, the developer can say no |
 | I5 / C8 | Waiting screen | Gifts Button, inline below the status the user waits on | Where the app has one |
 
 When the app lacks a point, Encore supplies it:
 
 - **I4. No celebration screen:** call `show()` with the reward use case right at the milestone moment, with a headline that names the moment. This is Encore's celebration sheet.
-- **I3. No rewards center:** put a Gifts Button inline on the home screen or main feed. It acts as the rewards center: it shows gifts, turns into the claim reminder while the user has a pending claim, and takes no space when there is nothing to show.
+- **I3. No rewards center:** offer a Gifts Button inline on the home screen or main feed. Wire it only if the developer accepts it in the plan; many apps keep their home screen free of it. It acts as the rewards center: it shows gifts, turns into the claim reminder while the user has a pending claim, and takes no space when there is nothing to show.
 - **C3.** A Claim Reminder is optional. Use it only on the home screen of an app that has a rewards center somewhere else that is hard to reach.
 
 Rules for every screen:
@@ -87,7 +87,7 @@ Before any edit, give the developer a short plan with rule IDs and wait for a ye
 Placement plan
 - Milestone moments: first lesson finished (MM2), 7-day streak (MM3: the app already counts it)
 - LessonCompleteView: Gifts Button "lesson_complete" (I1, C1), after the trial offer (X1)
-- HomeView: Gifts Button "home" as the rewards center (I3)
+- HomeView: Gifts Button "home" as the rewards center (I3, recommended: say no to leave the home screen as it is)
 - No waiting screen found (I5 skipped)
 - Not wired: OnboardingFlow (X3)
 ```
