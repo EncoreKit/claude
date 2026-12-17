@@ -1,6 +1,6 @@
 # Android (Native Kotlin) Integration
 
-Self-contained walkthrough for this platform. Steps 0, 1, 2, and 4 (git safety, detection, use-case choice, verify/commit) live in the main command file; everything platform-specific is here. **Reward Users is fully supported on Android** (see Reward Moments below). If the Step 2 answer was Reward Users only, skip straight to the "Reward Users only" note under Configure and skip Subscription Manager entirely.
+Self-contained walkthrough for this platform. Steps 0 to 5 (git safety, detection, use-case choice, placement plan, verify/commit) live in `SKILL.md`, and where each component goes lives in `placement-and-timing.md`; everything platform-specific is here. **Reward Users is fully supported on Android** (see Reward Moments below). If the Step 2 answer was Reward Users only, skip straight to the "Reward Users only" note under Configure and skip Subscription Manager entirely.
 
 **Source of truth for every code sample below:** `https://docs.encorekit.com/publishers/android/`. Fetch the linked page and use its snippet verbatim (adapting only placement IDs, variable names, and which tab/branch applies to this app) rather than writing the call from memory: see the Operating Principles note in the main command file for why.
 
@@ -12,7 +12,7 @@ Fetch `https://docs.encorekit.com/publishers/android/quickstart/install` and fol
 
 ## Configure
 
-**Ask the user for their Encore API key before writing any config code, as a plain conversational question, not a multiple-choice prompt.** The key is a free-form secret string, not a choice among options: asking "want to paste your key?" as a selectable option just forces a second round-trip to get the actual value. Ask directly ("What's your Encore API key? Format `pk_live_...` or `pk_test_...`.") so the user can type or paste it straight into their next message. Do not invent a placeholder; if the user doesn't have one yet, pause and direct them to dashboard.encorekit.com first.
+**API key:** follow the key rule in `SKILL.md`: the `pk_test_...` key in debug builds and the `pk_live_...` key in release builds, taken from the portal context when it gave them, otherwise asked for in plain text (not as a multiple-choice prompt). Never write a placeholder; if the user has no key yet, pause and direct them to dashboard.encorekit.com first.
 
 Hold onto the key: the actual `configure()` call happens at the end of the Subscription Manager section below, once the purchase controller (or the decision that none is needed) exists. `configure()` runs once per process (a second call logs a warning and is ignored), so there is nothing to gain from calling it twice.
 
@@ -28,8 +28,8 @@ Fetch `https://docs.encorekit.com/publishers/android/quickstart/configure` for t
 
 Detect what subscription/billing manager the project uses. Search for: `RevenueCat`/`Purchases.sharedInstance`, `Adapty`, `Qonversion`, or `BillingClient`/`com.android.billingclient` (native).
 
-- If **multiple managers** are found, ask the user which one Encore should route purchases through.
-- If **none** is found, ask which one they use, or whether they'll write their own Play Billing controller.
+- If **multiple managers** are found, ask in the Build Plan which one Encore should route purchases through.
+- If **none** is found, ask in the Build Plan which one they use, or whether they'll write their own Play Billing controller.
 
 **The current surface uses a single `EncorePurchaseController` interface, registered once at `configure()`, with real purchase code: not a TODO, and not a separate closure-based passthrough registration.** With no controller registered, a configured product resolves `PublisherOutcome.NotAttempted` and nothing is ever charged. A `show()` call's returned `PresentationResult` already tells the caller whether a purchase happened, so passthrough-style "resume my own flow" logic reads that result at the call site (Paywall Dismissal, below) rather than a global handler here.
 
@@ -37,17 +37,17 @@ Fetch `https://docs.encorekit.com/publishers/android/sdk-reference/purchase-cont
 
 **Now call `configure()`** (same quickstart page as above), in a custom `Application` subclass's `onCreate()`, passing the purchase controller instance (omit it if none was needed) and leaving `unlock` at its default.
 
-## Paywall Dismissal (churn-intervention, the default)
+## Paywall Dismissal (Reduce Churn, only when asked for)
 
 **Skip this section if the Step 2 answer was Reward Users only.**
 
-This is the core integration point for Encore's default use case. Encore should be triggered when a user dismisses their paywall (taps the X, swipes down, or otherwise closes it without purchasing). Every placement is `churn-intervention` unless a `useCase` is set explicitly, so nothing here changes if the developer also wants the reward moment below.
+Do this section only when Step 2 put Reduce Churn in scope. Encore is triggered when a user dismisses their paywall (taps the X, swipes down, or otherwise closes it without purchasing). Every placement is `churn-intervention` unless a `useCase` is set explicitly, so nothing here changes if the developer also wants the reward moment below.
 
 Search for paywall-related code: a screen named `*Paywall*`/`*Subscription*`/`*Premium*`/`*Upgrade*`/`*Upsell*` with a close/dismiss handler, or the subscription manager's own paywall UI dismissal callback.
 
 Fetch `https://docs.encorekit.com/publishers/android/quickstart/present-offers` for the exact call shape: `show()` is a suspend function (call it from a coroutine scope, e.g. `lifecycleScope.launch { }`) with a callback overload (`show { result -> }`) for call sites that aren't coroutines. Read the result at the call site to resume the user's normal flow when nothing was claimed or purchased.
 
-**If no paywall is found**, ask the user: "I couldn't find a paywall or subscription screen in your project. Where is your paywall located? I need to know so I can trigger Encore when the user dismisses it. Please point me to the file/screen and the close/dismiss button or gesture handler."
+**If no paywall is found**, ask in the Build Plan: "I couldn't find a paywall or subscription screen in your project. Where is your paywall located? I need to know so I can trigger Encore when the user dismisses it. Please point me to the file/screen and the close/dismiss button or gesture handler."
 
 ## Reward Moments
 
@@ -55,19 +55,20 @@ Fetch `https://docs.encorekit.com/publishers/android/quickstart/present-offers` 
 
 **Fully supported on Android.** Find where the app detects the reward moment (a purchase success handler, a streak-completion check, a milestone callback) and call `show()` on a placement with the reward use case set, following the pattern in `https://docs.encorekit.com/publishers/android/quickstart/present-offers` and the `.useCase()` builder method documented in `https://docs.encorekit.com/publishers/android/sdk-reference/placement`. Headline/subheadline overrides are optional per-call; without them the copy comes from the Encore dashboard.
 
+**Where `show()` goes comes from the Step 3 placement plan.** A milestone moment that has a screen to hold a Gifts Button gets the button (Trigger Components, below), not a `show()`. Keep `show()` only for a moment with no such screen (rule I4), with a headline that names the moment (MM5). Pass the moment with `.moment(...)` on every reward placement: fetch `https://docs.encorekit.com/publishers/guides/moments` for this platform's moment types and its minimum SDK version, and raise the dependency if the project pins an older one.
+
 **Important:** `post-action-reward` needs nothing turned on, it's granted automatically at app creation from whatever the project declared under Settings → Outcomes, so it works the moment this code ships. Don't tell the user to contact Encore or flip a dashboard toggle; there's nothing to do beyond what's written here.
 
 ## Trigger Components (Gifts Button and Claim Reminder)
 
-**Do this section whenever Reward Users is in scope.** Every Reward Users integration gets both trigger components; they are how most users find their gifts. Skip it only for a Reduce-Churn-only integration, and say so in the Remaining Tasks checklist.
+**Do this section whenever Reward Users is in scope.** Every Reward Users integration gets the Gifts Buttons the Step 3 placement plan names; they are how most users find their gifts. Skip it only for a Reduce-Churn-only integration, and say so in the Remaining Tasks checklist.
 
 Fetch `https://docs.encorekit.com/publishers/triggers/quickstart` and use its Android tab verbatim. The components are `GiftsButton` / `ClaimReminder` (Compose) or `GiftsButtonView` / `ClaimReminderView` (Views and XML, with `app:encorePlacement`); the only required argument is `placement`.
 
-1. **Gifts Button at the reward moment.** Put it on the screen the Reward Moments step above chose (the screen that celebrates a streak, level, saved item, or purchase). It replaces that moment's `show()` call: when the moment has a place on screen for an entry, remove the `show()` you just wired there and use the Gifts Button instead. **Never keep both at one moment**, or the user can get two sheets. Keep `show()` only for moments with no on-screen slot (a level just ended, a modal just closed).
-2. **Claim Reminder on a screen users return to on their own**, usually the home screen or main tab, with its own placement ID (for example `home`). Place it inline; with no open claim it draws nothing and leaves no gap. Don't put it where a Gifts Button already sits.
-3. Don't give either a fixed height and don't hide it yourself: the height comes from the SDK. Use `wrap_content` for the height.
-
-**Stop and ask** if no screen clearly celebrates a user action, or the app has no obvious home screen: "Where should the Gifts Button go (a screen that celebrates something the user did), and which screen do users come back to most, for the Claim Reminder?"
+1. **A Gifts Button on each screen the Step 3 placement plan names**: each celebration screen (C1), the rewards center (C2) or the home screen when the app has none (I3) if the developer accepted it, and any waiting screen (C8, inline below the status). Give each its own placement ID and the plan's `moment` (the moments page names the minimum SDK version for it). It replaces that moment's `show()` call: when the moment has a screen to hold the button, remove the `show()` you wired there. **Never keep both at one moment** (C5), or the user can get two sheets.
+2. **A Claim Reminder only where the plan uses rule C3**: the home screen of an app whose rewards center is somewhere else and hard to reach. Never on a screen that already holds a Gifts Button (C4).
+3. **Brand it with the app's accent color** (`placement-and-timing.md`, section 4): `appearance` with the app's own `accentColor`, no other colors unless the developer asks, and copy only to name the moment (section 4 lists the fields).
+4. Don't give any of them a fixed height and don't hide it yourself: the height comes from the SDK. Use `wrap_content` for the height.
 
 **Requires SDK 2.4.0 or later.** If the project pins an older SDK, raise the dependency to the current release before adding these.
 
@@ -90,13 +91,13 @@ Search for the app's authentication/login flow. Fetch `https://docs.encorekit.co
 
 ## Remaining Tasks
 
-When assembling Step 2's checklist (see the main command file), this platform contributes:
+When assembling Step 4's checklist (see the main command file), this platform contributes:
 
-- [ ] **Replace the API key**: go to dashboard.encorekit.com, create your app, and replace `<USER_API_KEY>` with your actual API key (starts with `pk_live_` for production or `pk_test_` for testing)
-- [ ] **Set log level to `LogLevel.NONE`** before shipping to production
+- [ ] **Check the API keys**: the `pk_test_` key in debug builds and the `pk_live_` key in release builds (only if one of them was not available during the integration)
+- [ ] **Set the log level to `LogLevel.NONE`** before shipping, if you set a debug level
 - [ ] **Check identify and user data**: `identify()` runs at login and launch before the first offer, `reset()` on logout, and attributes carry a real age or birth date (never a placeholder) where the app has one. If the app holds no age or birth date, list that here so the developer can decide whether to collect one
-- [ ] **Check the trigger components**: with a `pk_test_` key, the Gifts Button shows on the reward screen and opens the sheet; after claiming a test offer and leaving, the Claim Reminder shows on the home screen
-- [ ] **Configure Google Real-Time Developer Notifications**: set up RTDN in Google Play Console pointing to `https://api.encorekit.com/encore/webhooks/google` for analytics
-- [ ] **Test the integration**: use a `pk_test_` API key during development to bypass geo-filtering
+- [ ] **Check the trigger components**: in a debug build (test key), each Gifts Button in the placement plan shows and opens the sheet with test offers; after claiming a test offer and leaving, the Gifts Button on the rewards center or home screen usually turns into a reminder for it (Encore decides, see `https://docs.encorekit.com/publishers/triggers/gifts-button`)
+- [ ] **Configure analytics**: forward Google Play subscription events to Encore so the dashboard can measure offer impact. Follow `https://docs.encorekit.com/publishers/android/quickstart/configure-analytics`.
+- [ ] **Test the integration** in a debug build, which uses the test key and its test offers
 
 Do not include an "Enable Reward Users" item; `post-action-reward` is automatic, with nothing to turn on.

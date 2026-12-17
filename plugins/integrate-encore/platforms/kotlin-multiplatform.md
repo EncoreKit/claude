@@ -1,6 +1,8 @@
 # Kotlin Multiplatform Integration
 
-Self-contained walkthrough for this platform. Steps 0, 1, 2, and 4 (git safety, detection, use-case choice, verify/commit) live in the main command file; everything platform-specific is here. **Reward Users is not supported on Kotlin Multiplatform yet.** If the Step 2 answer was Reward Users only, Step 2 should already have surfaced that and asked whether to proceed with Reduce Churn only or stop; you should not be reading this file at all for a Reward-Users-only integration that stopped there.
+> **Deprecated: `SKILL.md` no longer routes here.** The Encore Kotlin Multiplatform SDK is deprecated, so a Kotlin Multiplatform project gets the native SDKs in each app instead (see Step 1 of `SKILL.md`). This file stays only for a project that already uses the Kotlin Multiplatform SDK and asks to keep it.
+
+Self-contained walkthrough for this platform. Steps 0 to 5 (git safety, detection, use-case choice, placement plan, verify/commit) live in the main command file; everything platform-specific is here. **Reward Users is not supported on Kotlin Multiplatform.** A project that keeps this SDK gets Reduce Churn only; say so before any edit.
 
 ## Install: Gradle
 
@@ -24,7 +26,7 @@ import com.encorekit.kmp.Encore
 
 ## Configure
 
-**Ask the user for their Encore API key before writing any config code, as a plain conversational question, not a multiple-choice prompt.** The key is a free-form secret string, not a choice among options: asking "want to paste your key?" as a selectable option just forces a second round-trip to get the actual value. Ask directly ("What's your Encore API key? Format `pk_live_...` or `pk_test_...`.") so the user can type or paste it straight into their next message. Do not invent a placeholder; if the user doesn't have one yet, pause and direct them to dashboard.encorekit.com first.
+**API key:** follow the key rule in `SKILL.md`: the `pk_test_...` key in debug builds and the `pk_live_...` key in release builds, selected with each app's own debug switch (`BuildConfig.DEBUG` on Android, `#if DEBUG` on iOS), taken from the portal context when it gave them, otherwise asked for in plain text. In the samples below, `<USER_API_KEY>` stands for that build-selected key: never leave the placeholder in the code.
 
 `configure()` on Kotlin Multiplatform has no `unlock`/entitlement-timing parameter at all: there is nothing to set here, unlike the other platforms where one exists but is simply left at its default.
 
@@ -80,7 +82,7 @@ struct YourApp: App {
 
 Detect what subscription/billing manager the project uses. Search for: `RevenueCat`/`Purchases.sharedInstance` in dependencies.
 
-- If **multiple managers** are found, ask the user which one Encore should route purchases through.
+- If **multiple managers** are found, ask in the Build Plan which one Encore should route purchases through.
 - If **none** is found in the KMP project, do not set `onPurchaseRequest`; the native SDKs handle billing automatically via StoreKit 2 / Play Billing.
 
 **RevenueCat:** RevenueCat's own SDK is not shared between targets (the Android RevenueCat SDK needs an `Activity` and differs from the iOS/Swift RevenueCat SDK), so `Encore.onPurchaseRequest`'s handler body cannot be written once in `commonMain`; register it from each platform's own entry point instead, immediately after that platform's `configure()`/`setActivity()` calls above.
@@ -118,9 +120,9 @@ Encore.onPassthrough { placementId ->
 }
 ```
 
-## Paywall Dismissal (churn-intervention, the default)
+## Paywall Dismissal (Reduce Churn, only when asked for)
 
-This is the core integration point for Encore's default use case. Encore should be triggered when a user dismisses their paywall (taps the X, swipes down, or otherwise closes it without purchasing). Every placement is `churn-intervention` unless a `useCase` is set explicitly, but see Reward Moments below; KMP doesn't have that option at all today.
+Do this section only when Step 2 put Reduce Churn in scope. Encore is triggered when a user dismisses their paywall (taps the X, swipes down, or otherwise closes it without purchasing). Every placement is `churn-intervention` unless a `useCase` is set explicitly, but see Reward Moments below; KMP doesn't have that option at all today.
 
 Search for paywall-related code: a screen named `*Paywall*`/`*Subscription*`/`*Premium*`/`*Upgrade*`/`*Upsell*` with a close/dismiss handler.
 
@@ -131,7 +133,7 @@ scope.launch {
 }
 ```
 
-**If no paywall is found**, ask the user: "I couldn't find a paywall or subscription screen in your project. Where is your paywall located? I need to know so I can trigger Encore when the user dismisses it. Please point me to the file/screen and the close/dismiss button or gesture handler."
+**If no paywall is found**, ask in the Build Plan: "I couldn't find a paywall or subscription screen in your project. Where is your paywall located? I need to know so I can trigger Encore when the user dismisses it. Please point me to the file/screen and the close/dismiss button or gesture handler."
 
 ## Reward Moments
 
@@ -165,13 +167,13 @@ Encore.reset()
 
 ## Remaining Tasks
 
-When assembling Step 2's checklist (see the main command file), this platform contributes:
+When assembling Step 4's checklist (see the main command file), this platform contributes:
 
-- [ ] **Replace the API key**: go to dashboard.encorekit.com, create your app, and replace `<USER_API_KEY>` with your actual API key (starts with `pk_live_` for production or `pk_test_` for testing)
-- [ ] **Set log level to `LogLevel.NONE`** before shipping to production
+- [ ] **Check the API keys**: the `pk_test_` key in debug builds and the `pk_live_` key in release builds (only if one of them was not available during the integration)
+- [ ] **Set the log level to `LogLevel.NONE`** before shipping, if you set a debug level
 - [ ] **Check identify and user data**: `identify()` runs at login and launch, `reset()` on logout, and attributes carry no birth date or age
 - [ ] **Age isn't sent on Kotlin Multiplatform yet**: the wrapped native SDKs send a birth date as the full date, so this integration sends none. Revisit once the KMP SDK wraps a native SDK that turns the date into an age on the device
-- [ ] **Configure App Store Server Notifications** (iOS side) and **Google RTDN** (Android side): set the respective webhook URLs (`https://api.encorekit.com/encore/webhooks/apple`, `https://api.encorekit.com/encore/webhooks/google`) for analytics
-- [ ] **Test the integration**: use a `pk_test_` API key during development to bypass geo-filtering
+- [ ] **Configure analytics**: forward subscription events to Encore so the dashboard can measure offer impact. Follow `https://docs.encorekit.com/publishers/ios/quickstart/configure-analytics` for the App Store side and `https://docs.encorekit.com/publishers/android/quickstart/configure-analytics` for the Google Play side.
+- [ ] **Test the integration in a debug build**: the test key bypasses geo-filtering
 
 Do not include an "Enable Reward Users" item; Kotlin Multiplatform doesn't support the use case at all, so there's nothing enabling would fix today. If the user asked for it, make sure your response already told them plainly instead of leaving it as a to-do.

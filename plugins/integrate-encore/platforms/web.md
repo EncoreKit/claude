@@ -1,6 +1,6 @@
 # Web Integration
 
-Self-contained walkthrough for this platform. Steps 0, 1, 2, and 4 (git safety, detection, use-case choice, verify/commit) live in the main command file; everything platform-specific is here. **Reward Users is fully supported on Web** (see Reward Moments below). Note that Subscription Manager is a no-op on this platform regardless of the Step 2 answer, see below.
+Self-contained walkthrough for this platform. Steps 0 to 5 (git safety, detection, use-case choice, placement plan, verify/commit) live in `SKILL.md`, and where each component goes lives in `placement-and-timing.md`; everything platform-specific is here. **Reward Users is fully supported on Web** (see Reward Moments below). Note that Subscription Manager is a no-op on this platform regardless of the Step 2 answer, see below.
 
 **Source of truth for every code sample below:** `https://docs.encorekit.com/publishers/web/`. Fetch the linked page and use its snippet verbatim (adapting only placement IDs and variable names) rather than writing the call from memory: see the Operating Principles note in the main command file for why.
 
@@ -10,7 +10,7 @@ Fetch `https://docs.encorekit.com/publishers/web/quickstart/install` and follow 
 
 ## Configure
 
-**Ask the user for their Encore API key before writing any config code, as a plain conversational question, not a multiple-choice prompt.** The key is a free-form secret string, not a choice among options: asking "want to paste your key?" as a selectable option just forces a second round-trip to get the actual value. Ask directly ("What's your Encore API key? Format `pk_live_...` or `pk_test_...`.") so the user can type or paste it straight into their next message. Do not invent a placeholder; if the user doesn't have one yet, pause and direct them to dashboard.encorekit.com first.
+**API key:** follow the key rule in `SKILL.md`: the `pk_test_...` key in debug builds and the `pk_live_...` key in release builds, taken from the portal context when it gave them, otherwise asked for in plain text (not as a multiple-choice prompt). Never write a placeholder; if the user has no key yet, pause and direct them to dashboard.encorekit.com first.
 
 Find the app's entry point (`main.ts`/`index.tsx`/root layout, before anything else Encore-related runs, and before any `show()` call). Fetch `https://docs.encorekit.com/publishers/web/quickstart/configure` for the exact `configure()` call shape: pass `apiKey` and, if wanted, `logLevel`. There is no `purchaseController`, since Web has no purchase funnel at all, see Subscription Manager below. Leave `unlockMode` out, so the default (optimistic) applies, and don't suggest strict mode; if the developer asks for it, follow the same rule as the native platforms: fetch `https://docs.encorekit.com/publishers/concepts/strict-unlock` and tell them the costs it lists for the web before you set it, and set it only if they still want it. Note the framework-specific call sites the doc links to (React's `EncoreProvider`, Vue's `onMounted`, Svelte's `onMount`, Angular's root service, vanilla JS's UMD global) if this project uses one of those frameworks.
 
@@ -22,17 +22,17 @@ Find the app's entry point (`main.ts`/`index.tsx`/root layout, before anything e
 
 If a third-party subscription manager (RevenueCat, etc.) is detected, it is relevant only to analytics forwarding, not to purchasing, see the "Forward subscription events" Remaining Tasks item below. Do not write any purchase-routing code for it.
 
-## Paywall Dismissal (churn-intervention, the default)
+## Paywall Dismissal (Reduce Churn, only when asked for)
 
 **Skip this section if the Step 2 answer was Reward Users only.**
 
-This is the core integration point for Encore's default use case. Encore should be triggered when a user dismisses their paywall (taps the X, swipes down, or otherwise closes it without purchasing). Every placement is `reduceChurn` unless a `useCase` is set explicitly, so nothing here changes if the developer also wants the reward moment below.
+Do this section only when Step 2 put Reduce Churn in scope. Encore is triggered when a user dismisses their paywall (taps the X, swipes down, or otherwise closes it without purchasing). Every placement is `reduceChurn` unless a `useCase` is set explicitly, so nothing here changes if the developer also wants the reward moment below.
 
 Search for paywall-related code: a component named `*Paywall*`/`*Subscription*`/`*Premium*`/`*Upgrade*`/`*Upsell*` with a close handler.
 
 Fetch `https://docs.encorekit.com/publishers/web/quickstart/present-offers` for the exact `show()` call and the three-way `result.status` switch (`'claimed'`/`'dismissed'`/`'unavailable'`). `show()` **never rejects**; every outcome, including an internal error, arrives as a value on `result`, so there is no `catch` block to add. There is no second call to make: claiming redirects immediately, in the same gesture, so there is nothing analogous to a deferred "redeem later" step on this platform.
 
-**If no paywall is found**, ask the user: "I couldn't find a paywall or subscription screen in your project. Where is your paywall located? I need to know so I can trigger Encore when the user dismisses it. Please point me to the file/screen and the close/dismiss button or gesture handler."
+**If no paywall is found**, ask in the Build Plan: "I couldn't find a paywall or subscription screen in your project. Where is your paywall located? I need to know so I can trigger Encore when the user dismisses it. Please point me to the file/screen and the close/dismiss button or gesture handler."
 
 ## Reward Moments
 
@@ -40,19 +40,20 @@ Fetch `https://docs.encorekit.com/publishers/web/quickstart/present-offers` for 
 
 **Fully supported on Web.** Find where the app detects the reward moment (a purchase success handler, a streak-completion check, a milestone callback) and call `show()` on a placement with the reward use case set, following the pattern in `https://docs.encorekit.com/publishers/web/quickstart/present-offers` and the `useCase` option documented in `https://docs.encorekit.com/publishers/web/sdk-reference/placement`. `headline`/`subheadline` are optional per-call overrides, same as the other platforms; without them the copy comes from the Encore dashboard, then the shipped default.
 
+**Where `show()` goes comes from the Step 3 placement plan.** A milestone moment that has a screen to hold a Gifts Button gets the button (Trigger Components, below), not a `show()`. Keep `show()` only for a moment with no such screen (rule I4), with a headline that names the moment (MM5). Pass the moment with `.moment(...)` on every reward placement: fetch `https://docs.encorekit.com/publishers/guides/moments` for this platform's moment types and its minimum SDK version, and raise the dependency if the project pins an older one.
+
 **Important:** `post-action-reward` needs nothing turned on, it's granted automatically at app creation from whatever the project declared under Settings → Outcomes, so it works the moment this code ships. Don't tell the user to contact Encore or flip a dashboard toggle; there's nothing to do beyond what's written here.
 
 ## Trigger Components (Gifts Button and Claim Reminder)
 
-**Do this section whenever Reward Users is in scope.** Every Reward Users integration gets both trigger components; they are how most users find their gifts. Skip it only for a Reduce-Churn-only integration, and say so in the Remaining Tasks checklist.
+**Do this section whenever Reward Users is in scope.** Every Reward Users integration gets the Gifts Buttons the Step 3 placement plan names; they are how most users find their gifts. Skip it only for a Reduce-Churn-only integration, and say so in the Remaining Tasks checklist.
 
 Fetch `https://docs.encorekit.com/publishers/triggers/quickstart` and use its Web tab verbatim. The components are `Encore.triggers.giftsButton.mount(element, { placement })` / `Encore.triggers.claimReminder.mount(...)`, or `<GiftsButton>` / `<ClaimReminder>` from `@encorekit/web-sdk/react` inside the `EncoreProvider`; the only required argument is `placement`.
 
-1. **Gifts Button at the reward moment.** Put it on the screen the Reward Moments step above chose (the screen that celebrates a streak, level, saved item, or purchase). It replaces that moment's `show()` call: when the moment has a place on screen for an entry, remove the `show()` you just wired there and use the Gifts Button instead. **Never keep both at one moment**, or the user can get two sheets. Keep `show()` only for moments with no on-screen slot (a level just ended, a modal just closed).
-2. **Claim Reminder on a screen users return to on their own**, usually the home screen or main tab, with its own placement ID (for example `home`). Place it inline; with no open claim it draws nothing and leaves no gap. Don't put it where a Gifts Button already sits.
-3. Don't give either a fixed height and don't hide it yourself: the height comes from the SDK. Keep the handle `mount()` returns and call `unmount()` when the element is removed; the React components clean up for you.
-
-**Stop and ask** if no screen clearly celebrates a user action, or the app has no obvious home screen: "Where should the Gifts Button go (a screen that celebrates something the user did), and which screen do users come back to most, for the Claim Reminder?"
+1. **A Gifts Button on each screen the Step 3 placement plan names**: each celebration screen (C1), the rewards center (C2) or the home screen when the app has none (I3) if the developer accepted it, and any waiting screen (C8, inline below the status). Give each its own placement ID and the plan's `moment` (the moments page names the minimum SDK version for it). It replaces that moment's `show()` call: when the moment has a screen to hold the button, remove the `show()` you wired there. **Never keep both at one moment** (C5), or the user can get two sheets.
+2. **A Claim Reminder only where the plan uses rule C3**: the home screen of an app whose rewards center is somewhere else and hard to reach. Never on a screen that already holds a Gifts Button (C4).
+3. **Brand it with the app's accent color** (`placement-and-timing.md`, section 4): `appearance` with the app's own `accentColor`, no other colors unless the developer asks, and copy only to name the moment (section 4 lists the fields).
+4. Don't give any of them a fixed height and don't hide it yourself: the height comes from the SDK. Keep the handle `mount()` returns and call `unmount()` when the element is removed; the React components clean up for you.
 
 **Requires SDK 2.4.0 or later.** If the project pins an older SDK, raise the dependency to the current release before adding these.
 
@@ -77,13 +78,13 @@ Call `identify()` as early as reliably possible, and always before any `show()` 
 
 ## Remaining Tasks
 
-When assembling Step 2's checklist (see the main command file), this platform contributes:
+When assembling Step 4's checklist (see the main command file), this platform contributes:
 
-- [ ] **Replace the API key**: go to dashboard.encorekit.com, create your app, and replace `<USER_API_KEY>` with your actual API key (starts with `pk_live_` for production or `pk_test_` for testing)
-- [ ] **Set log level to `'none'`** before shipping to production
+- [ ] **Check the API keys**: the `pk_test_` key in debug builds and the `pk_live_` key in release builds (only if one of them was not available during the integration)
+- [ ] **Set the log level to `'none'`** before shipping, if you set a debug level
 - [ ] **Check identify and user data**: `identify()` runs at login and launch before the first offer, `reset()` on logout, and attributes carry a real age or birth date (never a placeholder) where the app has one. If the app holds no age or birth date, list that here so the developer can decide whether to collect one
-- [ ] **Check the trigger components**: with a `pk_test_` key, the Gifts Button shows on the reward screen and opens the sheet; after claiming a test offer and leaving, the Claim Reminder shows on the home screen
-- [ ] **Forward subscription events to Encore**: have your own server POST subscription lifecycle events (subscribe, renew, cancel) to `https://api.encorekit.com/encore/webhooks/encore` for analytics; see `https://docs.encorekit.com/publishers/web/quickstart/configure-analytics` for the payload shape and HMAC signing helper; there is no console setting for this, it's server code your team has to write. If RevenueCat manages subscriptions, its own webhook can carry these events instead (`https://docs.encorekit.com/publishers/web/guides/managers/revenuecat`); ask the developer which applies.
-- [ ] **Test the integration**: use a `pk_test_` API key during development to bypass geo-filtering
+- [ ] **Check the trigger components**: in a debug build (test key), each Gifts Button in the placement plan shows and opens the sheet with test offers; after claiming a test offer and leaving, the Gifts Button on the rewards center or home screen usually turns into a reminder for it (Encore decides, see `https://docs.encorekit.com/publishers/triggers/gifts-button`)
+- [ ] **Configure analytics**: forward subscription events to Encore with one stable customer id so the dashboard can measure offer impact. Follow `https://docs.encorekit.com/publishers/web/quickstart/configure-analytics`.
+- [ ] **Test the integration** in a debug build, which uses the test key and its test offers
 
 Do not include an "Enable Reward Users" item; `post-action-reward` is automatic, with nothing to turn on.
