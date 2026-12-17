@@ -151,7 +151,7 @@ Before declaring the integration complete, verify the build and check the diff a
 
 ### 5.1: Static analysis / build check
 
-Run the command from the platform file's "Build Check" section. It must complete with **zero new** warnings or errors vs. the pre-integration baseline. If new warnings appear, **stop and investigate** before committing.
+Run the command from the platform file's "Build Check" section. Run only checks the project already has set up. If a check offers to install or set up a tool (a linter, for example), decline and leave it out. It must complete with **zero new** warnings or errors vs. the pre-integration baseline. If new warnings appear, **stop and investigate** before committing.
 
 ### 5.2: Diff check
 

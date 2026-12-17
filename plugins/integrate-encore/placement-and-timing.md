@@ -42,6 +42,7 @@ When the app lacks a point, Encore supplies it:
 Rules for every screen:
 
 - **C4.** One Encore component per screen. Never a Gifts Button and a Claim Reminder on the same screen.
+- **C6.** Render the Gifts Button on its screen every time the screen shows. Never gate it on the moment (for example `streak === 1 &&`): the moment changes what the button says, and the SDK decides whether it has offers to show.
 - **C5.** A Gifts Button replaces the `show()` call for the same moment. Never both, or the user can get two sheets. Keep `show()` only for a moment with no screen to hold the button (I4).
 - **C7.** If the developer wants their own entry instead of an Encore component, it must hide when there are no gifts. Use the custom UI handle from `https://docs.encorekit.com/publishers/triggers/custom-ui`, never a button that is always visible.
 
