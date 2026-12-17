@@ -120,9 +120,9 @@ Encore.onPassthrough { placementId ->
 }
 ```
 
-## Paywall Dismissal (churn-intervention, the default)
+## Paywall Dismissal (Reduce Churn, only when asked for)
 
-This is the core integration point for Encore's default use case. Encore should be triggered when a user dismisses their paywall (taps the X, swipes down, or otherwise closes it without purchasing). Every placement is `churn-intervention` unless a `useCase` is set explicitly, but see Reward Moments below; KMP doesn't have that option at all today.
+Do this section only when Step 2 put Reduce Churn in scope. Encore is triggered when a user dismisses their paywall (taps the X, swipes down, or otherwise closes it without purchasing). Every placement is `churn-intervention` unless a `useCase` is set explicitly, but see Reward Moments below; KMP doesn't have that option at all today.
 
 Search for paywall-related code: a screen named `*Paywall*`/`*Subscription*`/`*Premium*`/`*Upgrade*`/`*Upsell*` with a close/dismiss handler.
 
@@ -133,7 +133,7 @@ scope.launch {
 }
 ```
 
-**If no paywall is found**, ask the user: "I couldn't find a paywall or subscription screen in your project. Where is your paywall located? I need to know so I can trigger Encore when the user dismisses it. Please point me to the file/screen and the close/dismiss button or gesture handler."
+**If no paywall is found**, ask in the Build Plan: "I couldn't find a paywall or subscription screen in your project. Where is your paywall located? I need to know so I can trigger Encore when the user dismisses it. Please point me to the file/screen and the close/dismiss button or gesture handler."
 
 ## Reward Moments
 

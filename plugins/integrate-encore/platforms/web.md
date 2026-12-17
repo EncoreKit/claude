@@ -22,17 +22,17 @@ Find the app's entry point (`main.ts`/`index.tsx`/root layout, before anything e
 
 If a third-party subscription manager (RevenueCat, etc.) is detected, it is relevant only to analytics forwarding, not to purchasing, see the "Forward subscription events" Remaining Tasks item below. Do not write any purchase-routing code for it.
 
-## Paywall Dismissal (churn-intervention, the default)
+## Paywall Dismissal (Reduce Churn, only when asked for)
 
 **Skip this section if the Step 2 answer was Reward Users only.**
 
-This is the core integration point for Encore's default use case. Encore should be triggered when a user dismisses their paywall (taps the X, swipes down, or otherwise closes it without purchasing). Every placement is `reduceChurn` unless a `useCase` is set explicitly, so nothing here changes if the developer also wants the reward moment below.
+Do this section only when Step 2 put Reduce Churn in scope. Encore is triggered when a user dismisses their paywall (taps the X, swipes down, or otherwise closes it without purchasing). Every placement is `reduceChurn` unless a `useCase` is set explicitly, so nothing here changes if the developer also wants the reward moment below.
 
 Search for paywall-related code: a component named `*Paywall*`/`*Subscription*`/`*Premium*`/`*Upgrade*`/`*Upsell*` with a close handler.
 
 Fetch `https://docs.encorekit.com/publishers/web/quickstart/present-offers` for the exact `show()` call and the three-way `result.status` switch (`'claimed'`/`'dismissed'`/`'unavailable'`). `show()` **never rejects**; every outcome, including an internal error, arrives as a value on `result`, so there is no `catch` block to add. There is no second call to make: claiming redirects immediately, in the same gesture, so there is nothing analogous to a deferred "redeem later" step on this platform.
 
-**If no paywall is found**, ask the user: "I couldn't find a paywall or subscription screen in your project. Where is your paywall located? I need to know so I can trigger Encore when the user dismisses it. Please point me to the file/screen and the close/dismiss button or gesture handler."
+**If no paywall is found**, ask in the Build Plan: "I couldn't find a paywall or subscription screen in your project. Where is your paywall located? I need to know so I can trigger Encore when the user dismisses it. Please point me to the file/screen and the close/dismiss button or gesture handler."
 
 ## Reward Moments
 

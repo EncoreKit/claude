@@ -79,9 +79,9 @@ The Gifts Button's and Claim Reminder's look (layout, copy, colors, height) is s
 - **The Style editor in the Encore portal is only for apps where Encore turned it on.** Do not send the developer there. If they say their app uses it, ask before passing colors on trigger components: a color in code wins over the Style editor there.
 - Copy (`headline`, `subheadline`, `cta`, `sheetHeadline`, `sheetSubheadline`) is optional. Pass it only to name the milestone moment (MM5), in the user's language.
 
-## 5. State the plan before you wire it
+## 5. Put the placements in the Build Plan
 
-Before any edit, give the developer a short plan with rule IDs and wait for a yes:
+Put the placements, with rule IDs, in the Build Plan (`SKILL.md` Step 3); the developer confirms them with everything else in one reply:
 
 ```
 Placement plan
@@ -92,4 +92,4 @@ Placement plan
 - Not wired: OnboardingFlow (X3)
 ```
 
-**Stop and ask** when no screen clearly celebrates an accomplishment and the moment itself is unclear, or when the app has several candidate home screens.
+Ask in the Build Plan when no screen clearly celebrates an accomplishment and the moment itself is unclear, or when the app has several candidate home screens.

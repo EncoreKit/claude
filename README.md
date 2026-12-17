@@ -34,7 +34,7 @@ That's it. Now, in any project, run:
 /integrate-encore
 ```
 
-Claude will detect your stack, ask a few questions (API key, subscription manager, target paywall), and land a minimal-diff integration on a dedicated branch for your review.
+Claude will detect your stack, find the reward moments, and show you one build plan with any questions it needs answered (your live key, for example). After you confirm, it builds, checks and commits a minimal-diff integration on a dedicated branch for your review. It never pushes.
 
 ## Updating
 
