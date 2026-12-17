@@ -91,7 +91,7 @@ For analytics forwarding, app-owned state, or a debug overlay, `Encore.onOutcome
 
 ## Build Check
 
-`npx tsc --noEmit` and a platform build (`pod install` + `xcodebuild`, or `./gradlew assembleDebug`). Must complete with zero new warnings or errors vs. the pre-integration baseline.
+`npx tsc --noEmit` and a platform build (`pod install` + `xcodebuild`, or `./gradlew assembleDebug`). Must complete with zero new warnings or errors vs. the pre-integration baseline. Run a lint only if the repo already has an ESLint config: with none, `npx expo lint` installs ESLint by itself.
 
 ## Remaining Tasks
 
