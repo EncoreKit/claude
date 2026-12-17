@@ -108,10 +108,10 @@ Search for the app's authentication/login flow. Fetch `https://docs.encorekit.co
 When assembling Step 4's checklist (see the main command file), this platform contributes:
 
 - [ ] **Check the API keys**: the `pk_test_` key in debug builds and the `pk_live_` key in release builds (only if one of them was not available during the integration)
-- [ ] **Set log level to `.none`** before shipping to production
+- [ ] **Set the log level to `.none`** before shipping, if you set a debug level
 - [ ] **Check identify and user data**: `identify()` runs at login and launch before the first offer, `reset()` on logout, and attributes carry a real age or birth date (never a placeholder) where the app has one. If the app holds no age or birth date, list that here so the developer can decide whether to collect one
 - [ ] **Check the trigger components**: in a debug build (test key), each Gifts Button in the placement plan shows and opens the sheet with test offers; after claiming a test offer and leaving, the Gifts Button on the rewards center or home screen usually turns into a reminder for it (Encore decides, see `https://docs.encorekit.com/publishers/triggers/gifts-button`)
-- [ ] **Configure App Store Server Notifications**: set webhook URL to `https://api.encorekit.com/encore/webhooks/apple` in App Store Connect for analytics
+- [ ] **Configure analytics**: forward App Store subscription events to Encore so the dashboard can measure offer impact. Follow `https://docs.encorekit.com/publishers/ios/quickstart/configure-analytics`.
 - [ ] **Test the integration** in a debug build, which uses the test key and its test offers
 
 Do not include an "Enable Reward Users" item; `post-action-reward` is automatic, with nothing to turn on.

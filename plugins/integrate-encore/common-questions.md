@@ -15,6 +15,6 @@ These are the questions publishers ask Encore most often while they integrate.
 | A newer feature (Claim Reminder, a new Gifts Button look) does not appear. | The app is likely on an older SDK. Update to the newest release; looks are served by Encore and need no code change after that. | the platform's install page |
 | What goes in the App Store and Google Play privacy forms? | The page lists each data type the SDK collects and why. | `https://docs.encorekit.com/publishers/guides/store-privacy-disclosures` |
 | Can we skip the SDK (another engine, a website, server only)? | A website or an app with no Encore SDK can link to a hosted offer page. Other server-side routes are set up with Encore. | `https://docs.encorekit.com/publishers/web/guides/hosted-offer-page` |
-| How do we learn that a user completed an offer? | The `offer_completed` webhook, deduplicated on `transactionId` + `actionId`. | `https://docs.encorekit.com/publishers/offers-api/guides/receive-completion-events` |
+| How do we learn that a user completed an offer? | A completion event sent to the app's server. | `https://docs.encorekit.com/publishers/guides/integration-checklist#receive-completion-events-on-your-server` |
 
 For anything not here, start from `https://docs.encorekit.com/llms.txt`. For a contract, privacy agreement (DPA) or business question, tell the developer to ask their Encore contact; do not answer it.

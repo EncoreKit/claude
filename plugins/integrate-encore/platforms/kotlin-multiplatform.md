@@ -170,10 +170,10 @@ Encore.reset()
 When assembling Step 4's checklist (see the main command file), this platform contributes:
 
 - [ ] **Check the API keys**: the `pk_test_` key in debug builds and the `pk_live_` key in release builds (only if one of them was not available during the integration)
-- [ ] **Set log level to `LogLevel.NONE`** before shipping to production
+- [ ] **Set the log level to `LogLevel.NONE`** before shipping, if you set a debug level
 - [ ] **Check identify and user data**: `identify()` runs at login and launch, `reset()` on logout, and attributes carry no birth date or age
 - [ ] **Age isn't sent on Kotlin Multiplatform yet**: the wrapped native SDKs send a birth date as the full date, so this integration sends none. Revisit once the KMP SDK wraps a native SDK that turns the date into an age on the device
-- [ ] **Configure App Store Server Notifications** (iOS side) and **Google RTDN** (Android side): set the respective webhook URLs (`https://api.encorekit.com/encore/webhooks/apple`, `https://api.encorekit.com/encore/webhooks/google`) for analytics
+- [ ] **Configure analytics**: forward subscription events to Encore so the dashboard can measure offer impact. Follow `https://docs.encorekit.com/publishers/ios/quickstart/configure-analytics` for the App Store side and `https://docs.encorekit.com/publishers/android/quickstart/configure-analytics` for the Google Play side.
 - [ ] **Test the integration in a debug build**: the test key bypasses geo-filtering
 
 Do not include an "Enable Reward Users" item; Kotlin Multiplatform doesn't support the use case at all, so there's nothing enabling would fix today. If the user asked for it, make sure your response already told them plainly instead of leaving it as a to-do.

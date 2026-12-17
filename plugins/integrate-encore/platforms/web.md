@@ -81,10 +81,10 @@ Call `identify()` as early as reliably possible, and always before any `show()` 
 When assembling Step 4's checklist (see the main command file), this platform contributes:
 
 - [ ] **Check the API keys**: the `pk_test_` key in debug builds and the `pk_live_` key in release builds (only if one of them was not available during the integration)
-- [ ] **Set log level to `'none'`** before shipping to production
+- [ ] **Set the log level to `'none'`** before shipping, if you set a debug level
 - [ ] **Check identify and user data**: `identify()` runs at login and launch before the first offer, `reset()` on logout, and attributes carry a real age or birth date (never a placeholder) where the app has one. If the app holds no age or birth date, list that here so the developer can decide whether to collect one
 - [ ] **Check the trigger components**: in a debug build (test key), each Gifts Button in the placement plan shows and opens the sheet with test offers; after claiming a test offer and leaving, the Gifts Button on the rewards center or home screen usually turns into a reminder for it (Encore decides, see `https://docs.encorekit.com/publishers/triggers/gifts-button`)
-- [ ] **Forward subscription events to Encore**: have your own server POST subscription lifecycle events (subscribe, renew, cancel) to `https://api.encorekit.com/encore/webhooks/encore` for analytics; see `https://docs.encorekit.com/publishers/web/quickstart/configure-analytics` for the payload shape and HMAC signing helper; there is no console setting for this, it's server code your team has to write. If RevenueCat manages subscriptions, its own webhook can carry these events instead (`https://docs.encorekit.com/publishers/web/guides/managers/revenuecat`); ask the developer which applies.
+- [ ] **Configure analytics**: forward subscription events to Encore with one stable customer id so the dashboard can measure offer impact. Follow `https://docs.encorekit.com/publishers/web/quickstart/configure-analytics`.
 - [ ] **Test the integration** in a debug build, which uses the test key and its test offers
 
 Do not include an "Enable Reward Users" item; `post-action-reward` is automatic, with nothing to turn on.

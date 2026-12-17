@@ -74,10 +74,10 @@ Call `identifyWithUserId:attributes:` after sign-in, and at launch for a signed-
 When assembling Step 4's checklist (see `SKILL.md`), this platform contributes:
 
 - [ ] **Check the API keys**: the `pk_test_` key in debug builds and the `pk_live_` key in release builds (only if one of them was not available during the integration)
-- [ ] **Set `logLevel` to none** (or remove it) before shipping
+- [ ] **Set `logLevel` to none** (or remove it) before shipping, if you set a debug level
 - [ ] **Check identify and user data**: identify runs before the first offer, `reset` at sign-out, and attributes carry a real age or birth date (never a placeholder, never an email) where the app has one
 - [ ] **Check the trigger components**: in a debug build on iOS 17 or later, each Gifts Button in the placement plan shows and opens the sheet with test offers
-- [ ] **Configure App Store Server Notifications**: set the webhook URL to `https://api.encorekit.com/encore/webhooks/apple` in App Store Connect for analytics
+- [ ] **Configure analytics**: forward App Store subscription events to Encore so the dashboard can measure offer impact. Follow `https://docs.encorekit.com/publishers/ios/quickstart/configure-analytics`.
 - [ ] **Test the integration** in a debug build, which uses the test key and its test offers
 
 Do not include an "Enable Reward Users" item; `post-action-reward` is automatic, with nothing to turn on.

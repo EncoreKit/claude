@@ -85,11 +85,11 @@ The import writes a `.meta` file for each new script: commit it with the script.
 When assembling Step 4's checklist (see `SKILL.md`), this platform contributes:
 
 - [ ] **Check the API keys**: the `pk_test_` key in development builds and the `pk_live_` key in release builds (only if one of them was not available during the integration)
-- [ ] **Set the log level to `LogLevel.None`** (or remove it) before shipping
+- [ ] **Set the log level to `LogLevel.None`** (or remove it) before shipping, if you set a debug level
 - [ ] **Check identify and user data**: `Identify` runs before the first offer, `Reset` on sign-out, and attributes carry a real age or birth date (never a placeholder) where the game has one
 - [ ] **Check the trigger components on a device**: in a development build, each Gifts Button in the placement plan shows over its screen, hides under the game's own modals, and opens the sheet with test offers
 - [ ] **Run a first Android and iOS device build**, because EDM4U resolves the native SDKs only at build time
-- [ ] **Configure store notifications** for analytics, for each store the game ships on: App Store Server Notifications to `https://api.encorekit.com/encore/webhooks/apple`, and Google Real-Time Developer Notifications to `https://api.encorekit.com/encore/webhooks/google`
+- [ ] **Configure analytics**: forward subscription events to Encore so the dashboard can measure offer impact. Follow `https://docs.encorekit.com/publishers/ios/quickstart/configure-analytics` for the App Store side and `https://docs.encorekit.com/publishers/android/quickstart/configure-analytics` for the Google Play side.
 
 Do not include an "Enable Reward Users" item; `post-action-reward` is automatic, with nothing to turn on.
 
