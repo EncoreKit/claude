@@ -1,6 +1,8 @@
 # Kotlin Multiplatform Integration
 
-Self-contained walkthrough for this platform. Steps 0, 1, 2, and 4 (git safety, detection, use-case choice, verify/commit) live in the main command file; everything platform-specific is here. **Reward Users is not supported on Kotlin Multiplatform yet.** If the Step 2 answer was Reward Users only, Step 2 should already have surfaced that and asked whether to proceed with Reduce Churn only or stop; you should not be reading this file at all for a Reward-Users-only integration that stopped there.
+> **Deprecated: `SKILL.md` no longer routes here.** The Encore Kotlin Multiplatform SDK is deprecated, so a Kotlin Multiplatform project gets the native SDKs in each app instead (see Step 1 of `SKILL.md`). This file stays only for a project that already uses the Kotlin Multiplatform SDK and asks to keep it.
+
+Self-contained walkthrough for this platform. Steps 0 to 5 (git safety, detection, use-case choice, placement plan, verify/commit) live in the main command file; everything platform-specific is here. **Reward Users is not supported on Kotlin Multiplatform.** A project that keeps this SDK gets Reduce Churn only; say so before any edit.
 
 ## Install: Gradle
 
@@ -165,7 +167,7 @@ Encore.reset()
 
 ## Remaining Tasks
 
-When assembling Step 2's checklist (see the main command file), this platform contributes:
+When assembling Step 4's checklist (see the main command file), this platform contributes:
 
 - [ ] **Replace the API key**: go to dashboard.encorekit.com, create your app, and replace `<USER_API_KEY>` with your actual API key (starts with `pk_live_` for production or `pk_test_` for testing)
 - [ ] **Set log level to `LogLevel.NONE`** before shipping to production

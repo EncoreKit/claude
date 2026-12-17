@@ -1,6 +1,6 @@
 # Flutter Integration
 
-Self-contained walkthrough for this platform. Steps 0, 1, 2, and 4 (git safety, detection, use-case choice, verify/commit) live in the main command file; everything platform-specific is here. **Reward Users is fully supported on Flutter** (see Reward Moments below). If the Step 2 answer was Reward Users only, skip straight to the "Reward Users only" note under Configure and skip Subscription Manager entirely.
+Self-contained walkthrough for this platform. Steps 0 to 5 (git safety, detection, use-case choice, placement plan, verify/commit) live in `SKILL.md`, and where each component goes lives in `placement-and-timing.md`; everything platform-specific is here. **Reward Users is fully supported on Flutter** (see Reward Moments below). If the Step 2 answer was Reward Users only, skip straight to the "Reward Users only" note under Configure and skip Subscription Manager entirely.
 
 **Source of truth for every code sample below:** `https://docs.encorekit.com/publishers/flutter/`. Fetch the linked page and use its snippet verbatim (adapting only placement IDs, variable names, and which branch applies to this app) rather than writing the call from memory: see the Operating Principles note in the main command file for why.
 
@@ -12,7 +12,7 @@ Fetch `https://docs.encorekit.com/publishers/flutter/quickstart/install` and fol
 
 ## Configure
 
-**Ask the user for their Encore API key before writing any config code, as a plain conversational question, not a multiple-choice prompt.** The key is a free-form secret string, not a choice among options: asking "want to paste your key?" as a selectable option just forces a second round-trip to get the actual value. Ask directly ("What's your Encore API key? Format `pk_live_...` or `pk_test_...`.") so the user can type or paste it straight into their next message. Do not invent a placeholder; if the user doesn't have one yet, pause and direct them to dashboard.encorekit.com first.
+**API key:** follow the key rule in `SKILL.md`: the `pk_test_...` key in debug builds and the `pk_live_...` key in release builds, taken from the portal context when it gave them, otherwise asked for in plain text (not as a multiple-choice prompt). Never write a placeholder; if the user has no key yet, pause and direct them to dashboard.encorekit.com first.
 
 Hold onto the key: the actual `configure()` call happens at the end of the Subscription Manager section below, once the purchase controller (or the decision that none is needed) exists. Both native SDKs bind the controller inside `configure` and expose no setter afterwards, so there's nothing to gain from configuring twice.
 
@@ -78,19 +78,20 @@ This prevents double-fire on rapid taps and avoids using a `BuildContext` across
 
 **Fully supported on Flutter.** Find where the app detects the reward moment (a purchase success handler, a streak-completion check, a milestone callback) and call `show()` on a placement with the reward use case set, following the `.useCase()` builder pattern in `https://docs.encorekit.com/publishers/flutter/quickstart/present-offers` ("Select a use case" section). `.headline()`/`.subheadline()` are optional per-call overrides; without them the copy comes from the Encore dashboard.
 
+**Where `show()` goes comes from the Step 3 placement plan.** A milestone moment that has a screen to hold a Gifts Button gets the button (Trigger Components, below), not a `show()`. Keep `show()` only for a moment with no such screen (rule I4), with a headline that names the moment (MM5). Pass the moment with `.moment(...)` on every reward placement: fetch `https://docs.encorekit.com/publishers/guides/moments` for this platform's moment types and its minimum SDK version, and raise the dependency if the project pins an older one.
+
 **Important:** `post-action-reward` needs nothing turned on: it's granted automatically at app creation from whatever the project declared under Settings → Outcomes, so it works the moment this code ships. Don't tell the user to contact Encore or flip a dashboard toggle; there's nothing to do beyond what's written here.
 
 ## Trigger Components (Gifts Button and Claim Reminder)
 
-**Do this section whenever Reward Users is in scope.** Every Reward Users integration gets both trigger components; they are how most users find their gifts. Skip it only for a Reduce-Churn-only integration, and say so in the Remaining Tasks checklist.
+**Do this section whenever Reward Users is in scope.** Every Reward Users integration gets the Gifts Buttons the Step 3 placement plan names; they are how most users find their gifts. Skip it only for a Reduce-Churn-only integration, and say so in the Remaining Tasks checklist.
 
 Fetch `https://docs.encorekit.com/publishers/triggers/quickstart` and use its Flutter tab verbatim. The components are `EncoreGiftsButton` / `EncoreClaimReminder` from `package:encore_flutter/encore_flutter.dart`; the only required argument is `placement`.
 
-1. **Gifts Button at the reward moment.** Put it on the screen the Reward Moments step above chose (the screen that celebrates a streak, level, saved item, or purchase). It replaces that moment's `show()` call: when the moment has a place on screen for an entry, remove the `show()` you just wired there and use the Gifts Button instead. **Never keep both at one moment**, or the user can get two sheets. Keep `show()` only for moments with no on-screen slot (a level just ended, a modal just closed).
-2. **Claim Reminder on a screen users return to on their own**, usually the home screen or main tab, with its own placement ID (for example `home`). Place it inline; with no open claim it draws nothing and leaves no gap. Don't put it where a Gifts Button already sits.
-3. Don't give either a fixed height and don't hide it yourself: the height comes from the SDK. Give them a bounded width, as inside a `Column` or `ListView`. They render on iOS 17+ and Android API 24+ only.
-
-**Stop and ask** if no screen clearly celebrates a user action, or the app has no obvious home screen: "Where should the Gifts Button go (a screen that celebrates something the user did), and which screen do users come back to most, for the Claim Reminder?"
+1. **A Gifts Button on each screen the Step 3 placement plan names**: each celebration screen (C1), the rewards center (C2) or the home screen when the app has none (I3), and any waiting screen (C8, inline below the status). Give each its own placement ID and the plan's `moment` (the moments page names the minimum SDK version for it). It replaces that moment's `show()` call: when the moment has a screen to hold the button, remove the `show()` you wired there. **Never keep both at one moment** (C5), or the user can get two sheets.
+2. **A Claim Reminder only where the plan uses rule C3**: the home screen of an app whose rewards center is somewhere else and hard to reach. Never on a screen that already holds a Gifts Button (C4).
+3. **Leave the look to Encore** (`placement-and-timing.md`, section 4): pass no `appearance` colors unless the developer asks, and copy only to name the moment (section 4 lists the fields).
+4. Don't give any of them a fixed height and don't hide it yourself: the height comes from the SDK. Give them a bounded width, as inside a `Column` or `ListView`. They render on iOS 17+ and Android API 24+ only.
 
 **Requires SDK 2.4.0 or later.** If the project pins an older SDK, raise the dependency to the current release before adding these.
 
@@ -117,13 +118,13 @@ For analytics forwarding, app-owned state, or a debug overlay, `Encore.shared.ou
 
 ## Remaining Tasks
 
-When assembling Step 2's checklist (see the main command file), this platform contributes:
+When assembling Step 4's checklist (see the main command file), this platform contributes:
 
-- [ ] **Replace the API key**: go to dashboard.encorekit.com, create your app, and replace `<USER_API_KEY>` with your actual API key (starts with `pk_live_` for production or `pk_test_` for testing)
+- [ ] **Check the API keys**: the `pk_test_` key in debug builds and the `pk_live_` key in release builds (only if one of them was not available during the integration)
 - [ ] **Set log level to `EncoreLogLevel.none`** before shipping to production
 - [ ] **Check identify and user data**: `identify()` runs at login and launch before the first offer, `reset()` on logout, and attributes carry a real age or birth date (never a placeholder) where the app has one. If the app holds no age or birth date, list that here so the developer can decide whether to collect one
-- [ ] **Check the trigger components**: with a `pk_test_` key, the Gifts Button shows on the reward screen and opens the sheet; after claiming a test offer and leaving, the Claim Reminder shows on the home screen
+- [ ] **Check the trigger components**: in a debug build (test key), each Gifts Button in the placement plan shows and opens the sheet with test offers; after claiming a test offer and leaving, the Gifts Button on the rewards center or home screen usually turns into a reminder for it (Encore decides, see `https://docs.encorekit.com/publishers/triggers/gifts-button`)
 - [ ] **Configure App Store Server Notifications** (iOS side) and **Google RTDN** (Android side): set the respective webhook URLs (`https://api.encorekit.com/encore/webhooks/apple`, `https://api.encorekit.com/encore/webhooks/google`) for analytics
-- [ ] **Test the integration**: use a `pk_test_` API key during development to bypass geo-filtering
+- [ ] **Test the integration** in a debug build, which uses the test key and its test offers
 
 Do not include an "Enable Reward Users" item; `post-action-reward` is automatic, with nothing to turn on.

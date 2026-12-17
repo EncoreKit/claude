@@ -6,7 +6,7 @@ Official Claude Code plugins for integrating [EncoreKit](https://encorekit.com) 
 
 | Plugin | Description |
 |---|---|
-| `integrate-encore` | Walks Claude through a complete SDK integration: detects your platform (iOS / Android / Flutter / React Native / KMP / Web), installs the SDK, identifies the user and sends the age and other user data your app holds, wires the reward moment with a Gifts Button and a Claim Reminder, adds paywall dismissal and your subscription manager where Reduce Churn applies, and commits behind a safe git workflow with a diff-review gate. |
+| `integrate-encore` | Walks Claude through a complete SDK integration: detects your platform (iOS in Swift or Objective-C / Android / Flutter / React Native / Unity / Web), installs the SDK, identifies the user and sends the age and other user data your app holds, plans the placements and wires the reward moments with Gifts Buttons, adds paywall dismissal and your subscription manager where Reduce Churn applies, and commits behind a safe git workflow with a diff-review gate. |
 
 ## Install
 
@@ -47,12 +47,12 @@ Claude will detect your stack, ask a few questions (API key, subscription manage
 
 1. **Git safety**: creates an `encore-integration` branch, refuses destructive git commands, commits only after you approve the diff, prints (but does not run) the push command.
 2. **Platform detection**: confirms your framework before touching anything, then reads that platform's own file for the rest of the walkthrough.
-3. **SDK install**: adds the dependency via SPM / Maven / pub / npm / Gradle.
-4. **Configure**: asks for your real `pk_live_` / `pk_test_` API key (no placeholders).
+3. **SDK install**: adds the dependency via SPM / CocoaPods / Maven / pub / npm / Unity Package Manager. A Kotlin Multiplatform project gets the native iOS and Android SDKs, because the Kotlin Multiplatform SDK is deprecated.
+4. **Configure**: the `pk_test_` key in debug builds and the `pk_live_` key in release builds, from the Encore portal's setup prompt or asked for (no placeholders).
 5. **Subscription manager wiring**: detects RevenueCat, Superwall, Adapty, Qonversion, StoreKit, Play Billing, or react-native-iap and wires `onPurchaseRequest` with real code. Not applicable on Web.
 6. **Paywall dismissal hook**: finds your close/back handler and fires `Encore.placement(...).show()` with reentrancy + lifecycle guards.
-7. **Reward Users moment**: finds where your app celebrates a purchase, streak or milestone and shows the reward sheet there (iOS, Android, React Native, Flutter, Web); tells you plainly that Kotlin Multiplatform doesn't support it yet.
-8. **Trigger components**: a Gifts Button at the reward moment (in place of its `show()`) and a Claim Reminder on the screen users return to.
+7. **Placement plan**: finds your app's milestone moments, celebration screens, rewards center and waiting screens, and shows you a plan with Encore's Placement and Timing rule IDs before it wires anything.
+8. **Gifts Buttons and the reward sheet**: a Gifts Button on each screen in the plan, with the moment it celebrates, and the reward sheet only where no screen can hold a button. Looks and colors stay with Encore.
 9. **User identification and data**: `identify()` at login and launch, `reset()` on logout, and the real age or birth date, gender and country the app already holds. Never a placeholder.
 10. **Verify & commit**: runs the platform build/analyze, shows you the diff, waits for approval, stages files explicitly, commits on the integration branch.
 
