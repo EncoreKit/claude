@@ -43,7 +43,7 @@ Search for the paywall view controller (`*Paywall*`, `*Subscription*`, `*Premium
 
 Select `EncoreUseCaseRewardUsers` with `useCase:` on every reward placement, as in the page.
 
-**Where `showWithCompletion:` goes comes from the Step 3 placement plan.** A milestone moment that has a screen to hold a Gifts Button gets the button (Trigger Components, below). Keep `showWithCompletion:` only for a moment with no such screen (rule I4), with `headline:` naming the moment (MM5). Pass the moment with `moment:` and an `EncoreMoment` (the page's "Tell Encore the moment" section), from the app's own count or streak. **Do not copy that snippet's `appearance:`, accent color, `cta:` or sample copy**: they would override the portal's styling (`placement-and-timing.md`, section 4). Set every builder setter before `showWithCompletion:`.
+**Where `showWithCompletion:` goes comes from the Step 3 placement plan.** A milestone moment that has a screen to hold a Gifts Button gets the button (Trigger Components, below). Keep `showWithCompletion:` only for a moment with no such screen (rule I4), with `headline:` naming the moment (MM5). Pass the moment with `moment:` and an `EncoreMoment` (the page's "Tell Encore the moment" section), from the app's own count or streak. **Do not copy that snippet's sample accent color, `cta:` or copy**: use the app's own accent color and words (`placement-and-timing.md`, section 4). Set every builder setter before `showWithCompletion:`.
 
 **Important:** `post-action-reward` needs nothing turned on. Don't tell the user to contact Encore or flip a dashboard toggle.
 
@@ -54,7 +54,7 @@ Select `EncoreUseCaseRewardUsers` with `useCase:` on every reward placement, as 
 1. **An `EncoreGiftsButtonView` on each screen the Step 3 placement plan names** (C1, C2 or I3, C8), created with `initWithPlacement:` and the plan's `moment`, on the main thread. Pin the leading and trailing edges into the screen's existing layout (a stack view, or the constraints the page shows); never pin the height. It replaces that moment's `showWithCompletion:` call: never keep both at one moment (C5).
 2. **An `EncoreClaimReminderView` only where the plan uses rule C3**, never on a screen that already holds a Gifts Button (C4).
 3. **Capture `self` weakly** in every block the view keeps (`onResult`, and `onStateChange` on a claim handle), as the page does.
-4. **Leave the look to Encore** (`placement-and-timing.md`, section 4): no `EncoreAppearance` on the components unless the developer asks.
+4. **Brand it with the app's accent color** (`placement-and-timing.md`, section 4): an `EncoreAppearance` with the app's own `accentColor`, and no other colors unless the developer asks.
 5. If the developer wants their own button instead (C7), use `EncoreClaimHandle` from the page's "Build your own button" section, and keep the handle and the binding in properties.
 
 They draw on iOS 17 or later and render nothing below that. Keep any view the app already shows there as the fallback, checked with `EncoreClient.isSupported`.

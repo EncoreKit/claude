@@ -110,7 +110,7 @@ After completing the integration, present a clear checklist of what the user sti
 
 ### Recommended
 - [ ] (the platform file's items: the identify and user data check, the trigger component check, the platform's analytics-notification setup, and testing)
-- [ ] **Set the app's accent color in the Encore portal** so the Gifts Button matches the app; the integration passes no colors in code (see `placement-and-timing.md`)
+- [ ] **Set the accent color** (only if the app had no clear accent color to pass in code; see `placement-and-timing.md`, section 4)
 - [ ] **Receive completion events** if the app grants its own reward or tracks completions: the `offer_completed` webhook, one signing secret per app, deduplicated on `transactionId` + `actionId` (see the integration checklist)
 
 ### Documentation

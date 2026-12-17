@@ -67,7 +67,7 @@ Fetch `https://docs.encorekit.com/publishers/triggers/quickstart` and use its Re
 
 1. **A Gifts Button on each screen the Step 3 placement plan names**: each celebration screen (C1), the rewards center (C2) or the home screen when the app has none (I3), and any waiting screen (C8, inline below the status). Give each its own placement ID and the plan's `moment` (the moments page names the minimum SDK version for it). It replaces that moment's `show()` call: when the moment has a screen to hold the button, remove the `show()` you wired there. **Never keep both at one moment** (C5), or the user can get two sheets.
 2. **A Claim Reminder only where the plan uses rule C3**: the home screen of an app whose rewards center is somewhere else and hard to reach. Never on a screen that already holds a Gifts Button (C4).
-3. **Leave the look to Encore** (`placement-and-timing.md`, section 4): pass no `appearance` colors unless the developer asks, and copy only to name the moment (section 4 lists the fields).
+3. **Brand it with the app's accent color** (`placement-and-timing.md`, section 4): `appearance` with the app's own `accentColor`, no other colors unless the developer asks, and copy only to name the moment (section 4 lists the fields).
 4. Don't give any of them a fixed height and don't hide it yourself: the height comes from the SDK. They render the native view, so in Expo Go they render nothing and log one warning; that is expected, not a bug in your code.
 
 **Requires SDK 2.4.0 or later.** If the project pins an older SDK, raise the dependency to the current release before adding these.

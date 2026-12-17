@@ -68,13 +68,15 @@ Exceptions that change the code:
 
 How often a celebration shows (the display schedule, at most one a day) is Encore's server-side decision. Do not write counters, cooldowns or random gates around the calls.
 
-## 4. Leave the look to Encore
+## 4. Brand it with the app's accent color, leave the rest to Encore
 
-The Gifts Button's and Claim Reminder's look (layout, copy, colors, height) is served by Encore, which can change and test it without an app update (`https://docs.encorekit.com/publishers/triggers/experiments`).
+The Gifts Button's and Claim Reminder's look (layout, copy, colors, height) is served by Encore, which can change and test it without an app update (`https://docs.encorekit.com/publishers/triggers/experiments`). The app brands it in code, with a few public settings (`https://docs.encorekit.com/publishers/<platform>/guides/customize-the-sheet`).
 
 - Use the Encore component, not a hand-built button, unless the developer asks for their own (C7).
 - Never give a component a fixed height, and never hide it yourself.
-- **Do not pass `appearance` colors by default.** A color set in code wins over the Style editor in the Encore portal for that whole color group, so it stops Encore's own styling there. Tell the developer to set the app's accent color in the Encore portal instead. Pass `appearance` only if the developer asks to set colors in code.
+- **Pass the app's own accent color in code.** Set `appearance` with `accentColor` (and `onAccentColor` only if the app defines one) on each Gifts Button and on any `show()` placement, read from the app's existing theme or color constants. Never invent a color: if the app has no clear accent color, pass none and add a Remaining Tasks item. The sheet the button opens takes the same accent.
+- **Pass no other colors** (background, surface, text) unless the developer asks: the look's own colors already fit, and the sheet keeps its own background and text.
+- **The Style editor in the Encore portal is only for apps where Encore turned it on.** Do not send the developer there. If they say their app uses it, ask before passing colors on trigger components: a color in code wins over the Style editor there.
 - Copy (`headline`, `subheadline`, `cta`, `sheetHeadline`, `sheetSubheadline`) is optional. Pass it only to name the milestone moment (MM5), in the user's language.
 
 ## 5. State the plan before you wire it

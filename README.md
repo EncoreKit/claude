@@ -52,7 +52,7 @@ Claude will detect your stack, ask a few questions (API key, subscription manage
 5. **Subscription manager wiring**: detects RevenueCat, Superwall, Adapty, Qonversion, StoreKit, Play Billing, or react-native-iap and wires `onPurchaseRequest` with real code. Not applicable on Web.
 6. **Paywall dismissal hook**: finds your close/back handler and fires `Encore.placement(...).show()` with reentrancy + lifecycle guards.
 7. **Placement plan**: finds your app's milestone moments, celebration screens, rewards center and waiting screens, and shows you a plan with Encore's Placement and Timing rule IDs before it wires anything.
-8. **Gifts Buttons and the reward sheet**: a Gifts Button on each screen in the plan, with the moment it celebrates, and the reward sheet only where no screen can hold a button. Looks and colors stay with Encore.
+8. **Gifts Buttons and the reward sheet**: a Gifts Button on each screen in the plan, with the moment it celebrates, and the reward sheet only where no screen can hold a button. The app's own accent color goes in code; the rest of the look stays with Encore.
 9. **User identification and data**: `identify()` at login and launch, `reset()` on logout, and the real age or birth date, gender and country the app already holds. Never a placeholder.
 10. **Verify & commit**: runs the platform build/analyze, shows you the diff, waits for approval, stages files explicitly, commits on the integration branch.
 

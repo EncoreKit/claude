@@ -60,7 +60,7 @@ Unity can't embed a native view in its UI, so a trigger component **floats above
 1. **A Gifts Button on each screen the Step 3 placement plan names** (C1, C2 or I3, C8). Create it from a script that screen already has, with `GiftsButton.Create(...)` and `SetFrame` from the screen's layout. **Never edit `.unity` or `.prefab` files by hand**: if the developer prefers the `EncoreGiftsButtonView` component, add a Remaining Tasks item naming the RectTransform and scene to add it to in the Inspector. Give each its own placement ID. It replaces that moment's `ShowAsync()`: never keep both at one moment (C5).
 2. **A Claim Reminder only where the plan uses rule C3**, never on a screen that already holds a Gifts Button (C4).
 3. **It draws above all Unity content.** Call `SetVisible(false)` while the game shows its own modal, pause menu or loading screen over that screen, and `SetVisible(true)` after, from the scripts of the screens in the plan. If a modal lives in a script outside them, name it in the plan and ask before you touch it. Dispose a trigger created from code when its screen closes (`Dispose()` is safe to call twice).
-4. **Leave the look to Encore** (`placement-and-timing.md`, section 4): no `SetAppearance` unless the developer asks, no fixed height (the height arrives through `HeightChanged`).
+4. **Brand it with the game's accent color** (`placement-and-timing.md`, section 4): `SetAppearance` with the game's own accent color only, no other colors unless the developer asks, no fixed height (the height arrives through `HeightChanged`).
 
 In the Unity Editor the components stay empty and every placement returns not presented. That is expected: test on a device build.
 
