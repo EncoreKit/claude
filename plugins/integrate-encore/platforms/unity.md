@@ -68,7 +68,7 @@ In the Unity Editor the components stay empty and every placement returns not pr
 
 Fetch `https://docs.encorekit.com/publishers/unity/quickstart/user-management`. Call `Encore.Identify(playerId, attributes)` once the game knows the player (after sign-in, and at launch for a signed-in player), after `Configure` and before the first offer. Use the game's own stable player ID (Game Center, Google Play Games, the game's backend), never an email address and never a device ID the game does not already use as the player's identity. Call `Encore.Reset()` when the player signs out. A game with no accounts calls neither.
 
-Attributes follow the same rules as every platform (the "Send what you know about the user" section of `https://docs.encorekit.com/publishers/guides/integration-checklist`): `Age` or `DateOfBirth` only from the game's own player data and set on every launch, never invented; `Gender` only as the player's own `female`, `male`, or `undisclosed`; `CountryCode` only when the game knows the real country; no names, email addresses or phone numbers. If the game has none of these, send no attributes and add a Remaining Tasks item.
+Attributes follow the same rules as every platform (the "Send what you know about the user" section of `https://docs.encorekit.com/publishers/guides/integration-checklist`): `Age` or `DateOfBirth` only from the game's own player data and set on every launch, never invented; `Gender` only as the player's own `female`, `male`, or `undisclosed`; `CountryCode` only when the game knows the real country; no names, email addresses, phone numbers or data about a person's health. If the game has none of these, send no attributes and add a Remaining Tasks item.
 
 ## Build Check
 
