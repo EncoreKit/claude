@@ -4,7 +4,7 @@ Self-contained walkthrough for this platform. Steps 0 to 5 (git safety, detectio
 
 This file is for an iOS app whose own code is Objective-C. It uses **EncoreObjC**, a thin bridge over the Swift SDK: behavior, use cases and results match the Swift SDK. A Swift app, even one with some Objective-C files, uses `platforms/ios.md` instead.
 
-**Source of truth for every code sample below:** `https://docs.encorekit.com/publishers/ios/guides/objective-c`. Fetch it and use its snippets verbatim (adapting only placement IDs, variable names and the app's own classes) rather than writing a call from memory, with two exceptions named below: the attribute example's `email`, and the sample look and copy in "Tell Encore the moment". Its API map links each call to the Swift reference page that explains what it does; fetch that page when you need a parameter's meaning.
+**Source of truth for every code sample below:** `https://docs.encorekit.com/publishers/ios/guides/objective-c`. Fetch it and use its snippets verbatim (adapting only placement IDs, variable names and the app's own classes) rather than writing a call from memory, with one exception named below: the sample look and copy in "Tell Encore the moment". Its API map links each call to the Swift reference page that explains what it does; fetch that page when you need a parameter's meaning.
 
 ## Install
 
@@ -63,7 +63,7 @@ They draw on iOS 17 or later and render nothing below that. Keep any view the ap
 
 Call `identifyWithUserId:attributes:` after sign-in, and at launch for a signed-in user, before the first offer; call `reset` at sign-out. Use the app's own stable user ID, never an email address.
 
-**Do not copy the page's attribute example as written: it sets `email`.** Never set `email`, names or phone numbers. Set only what the "Send what you know about the user" section of `https://docs.encorekit.com/publishers/guides/integration-checklist` allows, from the app's own user model: an age or date of birth (never invented, set on every launch), gender only as the user's own `female`, `male` or `undisclosed`, and the real country. Check the property names on `EncoreUserAttributes` in the installed EncoreObjC headers before you write them. If the app has none of these, pass `nil` attributes and add a Remaining Tasks item.
+**Never send names, email addresses, phone numbers, or data about a person's health**, not in `custom` either. Set only what the "Send what you know about the user" section of `https://docs.encorekit.com/publishers/guides/integration-checklist` allows, from the app's own user model: an age or date of birth (never invented, set on every launch), gender only as the user's own `female`, `male` or `undisclosed`, and the real country. Check the property names on `EncoreUserAttributes` in the installed EncoreObjC headers before you write them. If the app has none of these, pass `nil` attributes and add a Remaining Tasks item.
 
 ## Build Check
 

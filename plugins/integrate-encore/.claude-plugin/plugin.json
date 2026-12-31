@@ -1,6 +1,6 @@
 {
   "name": "integrate-encore",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "One-shot EncoreKit SDK integration for iOS (Swift and Objective-C), Android, Flutter, React Native, Unity, and Web apps, with placements planned by Encore's Placement and Timing rules.",
   "author": {
     "name": "EncoreKit",

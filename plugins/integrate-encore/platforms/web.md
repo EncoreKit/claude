@@ -67,7 +67,7 @@ Search for the app's authentication/login flow. Fetch `https://docs.encorekit.co
   - **Never invent an age.** If the app doesn't know it, omit the field. Never send a placeholder (`13`, `18`, `99`) or a default, and never put the age in `custom`.
   - **Gender**: only if the app asks the user for it, and only the answer the user chose, when it is exactly `female`, `male`, or `undisclosed`. Omit any other answer (never map it onto one of the three), and never infer gender from a name, title, pronoun, or photo.
   - **Country**: `countryCode` (ISO alpha-2) when the app knows the user's real country.
-  - **Never send names, email addresses, or phone numbers**, even though the attribute type has fields for them. Other app facts go in `custom` as strings.
+  - **Never send names, email addresses, phone numbers, or data about a person's health**, not in `custom` either. The attribute type has fields for some of these; leave them empty. Other app facts go in `custom` as strings.
 - If the app has none of these fields, send no attributes and add a Remaining Tasks item instead; don't ask the user for data the app doesn't hold.
 
 Call `identify()` as early as reliably possible, and always before any `show()` call: claims and exposures join on this id.
